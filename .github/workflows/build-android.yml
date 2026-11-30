@@ -39,7 +39,10 @@ jobs:
           PGM_KEY_PASSWORD: ${{ secrets.PGM_KEYSTORE_PASSWORD }}
         run: |
           chmod +x gradlew
-          if [ -n "$PGM_KEYSTORE_PASSWORD" ]; then export PGM_KEYSTORE_PATH="$GITHUB_WORKSPACE/android/upload-key.jks"; fi
+          # Use only the password itself, even if extra words or spaces were pasted with it
+          PW=$(printf '%s' "$PGM_KEYSTORE_PASSWORD" | tr -s ' \t\r\n' '\n' | grep -v '^$' | head -n1 || true)
+          export PGM_KEYSTORE_PASSWORD="$PW" PGM_KEY_PASSWORD="$PW"
+          if [ -n "$PW" ]; then export PGM_KEYSTORE_PATH="$GITHUB_WORKSPACE/android/upload-key.jks"; fi
           ./gradlew bundleRelease --no-daemon
           if [ -z "$PGM_KEYSTORE_PASSWORD" ]; then echo "::error::The app built, but it is NOT signed. Add the PGM_KEYSTORE_PASSWORD secret (Settings > Secrets and variables > Actions), then run this again."; exit 1; fi
 
