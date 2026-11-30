@@ -10,3 +10,4 @@ ios/App/build/
 ios/DerivedData/
 node_modules/
 www/
+!android/upload-key.jks
