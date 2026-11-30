@@ -39,10 +39,16 @@ jobs:
           PGM_KEY_PASSWORD: ${{ secrets.PGM_KEYSTORE_PASSWORD }}
         run: |
           chmod +x gradlew
-          # Use only the password itself, even if extra words or spaces were pasted with it
-          PW=$(printf '%s' "$PGM_KEYSTORE_PASSWORD" | tr -s ' \t\r\n' '\n' | grep -v '^$' | head -n1 || true)
+          # Find the password, even if extra words or spaces were pasted with it
+          KS="$GITHUB_WORKSPACE/android/upload-key.jks"; PW=""
+          for t in $(printf '%s' "$PGM_KEYSTORE_PASSWORD" | tr -s ' \t\r\n' '\n'); do
+            if keytool -list -keystore "$KS" -storepass "$t" >/dev/null 2>&1; then PW="$t"; break; fi
+          done
+          if [ -n "$PGM_KEYSTORE_PASSWORD" ] && [ -z "$PW" ]; then
+            echo "::error::The PGM_KEYSTORE_PASSWORD secret does not open the upload key. Paste the password again (it has $(printf '%s' "$PGM_KEYSTORE_PASSWORD" | wc -w) word(s) now; it should be one 24-character word)."; exit 1
+          fi
           export PGM_KEYSTORE_PASSWORD="$PW" PGM_KEY_PASSWORD="$PW"
-          if [ -n "$PW" ]; then export PGM_KEYSTORE_PATH="$GITHUB_WORKSPACE/android/upload-key.jks"; fi
+          if [ -n "$PW" ]; then export PGM_KEYSTORE_PATH="$KS"; fi
           ./gradlew bundleRelease --no-daemon
           if [ -z "$PGM_KEYSTORE_PASSWORD" ]; then echo "::error::The app built, but it is NOT signed. Add the PGM_KEYSTORE_PASSWORD secret (Settings > Secrets and variables > Actions), then run this again."; exit 1; fi
 
