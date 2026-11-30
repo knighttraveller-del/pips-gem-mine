@@ -1,0 +1,13 @@
+Pip's Gem Mine - Google Play UPLOAD KEY
+Keep this file and pips-gem-mine-upload.jks somewhere safe and private
+(password manager, USB stick). Do not share them.
+
+Key file:      pips-gem-mine-upload.jks  (also stored in your private GitHub repo)
+Key alias:     upload
+Password:      qy0Pci8dOzYT1O8I0z9YiJrB   (same for the key file and the key)
+Created:       30 November 2026
+SHA-256:       22:44:07:E5:87:8F:2F:8A:A4:A9:FB:85:78:72:52:99:6C:06:06:55:77:87:70:55:3C:76:28:92:36:F2:DA:17
+
+Every update you upload to Google Play must be signed with this key.
+If it is ever lost, Google Play can reset it (Play Console > Setup > App signing),
+because Google keeps the real app-signing key for you.
