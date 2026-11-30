@@ -1,0 +1,12 @@
+*.jks
+*.keystore
+.DS_Store
+android/.gradle/
+android/app/build/
+android/build/
+android/keystore.properties
+android/local.properties
+ios/App/build/
+ios/DerivedData/
+node_modules/
+www/

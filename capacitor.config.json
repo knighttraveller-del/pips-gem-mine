@@ -1,0 +1,27 @@
+{
+  "appId": "com.jdgameconsole.pipsgemmine",
+  "appName": "Pip's Gem Mine",
+  "webDir": "www",
+  "backgroundColor": "#1A1230",
+  "plugins": {
+    "SplashScreen": {
+      "launchAutoHide": false,
+      "launchShowDuration": 3000,
+      "backgroundColor": "#1A1230",
+      "showSpinner": false,
+      "androidScaleType": "CENTER_CROP"
+    },
+    "SystemBars": {
+      "insetsHandling": "css",
+      "style": "DARK",
+      "hidden": false
+    }
+  },
+  "android": {
+    "backgroundColor": "#1A1230"
+  },
+  "ios": {
+    "backgroundColor": "#1A1230",
+    "contentInset": "never"
+  }
+}

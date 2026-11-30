@@ -1,0 +1,1793 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#1A1230">
+<title>Pip's Gem Mine</title>
+<style>
+@font-face{font-family:'Baloo 2';font-weight:500;font-display:swap;src:url(fonts/baloo-2-500.woff2) format('woff2')}
+@font-face{font-family:'Baloo 2';font-weight:700;font-display:swap;src:url(fonts/baloo-2-700.woff2) format('woff2')}
+@font-face{font-family:'Baloo 2';font-weight:800;font-display:swap;src:url(fonts/baloo-2-800.woff2) format('woff2')}
+</style>
+<style>
+:root{
+  --bg:#1A1230; --panel:#251A45; --panel2:#2C2050; --line:#3D2C6B; --nav:#120C24;
+  --text:#F4EEFF; --muted:#B9A8E0; --dim:#8C7BB5; --gold:#F5C451; --gem:#6FE3FF; --rush:#FF8A5B; --good:#5EE0A0; --boss:#FF5D73; --shard:#FFB3F0;
+  --sat:var(--safe-area-inset-top, env(safe-area-inset-top, 0px)); --sab:var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px));
+  --sal:var(--safe-area-inset-left, env(safe-area-inset-left, 0px)); --sar:var(--safe-area-inset-right, env(safe-area-inset-right, 0px));
+}
+body{padding-left:var(--sal);padding-right:var(--sar)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--text);font-family:'Baloo 2',system-ui,sans-serif;overflow:hidden}
+button{font-family:inherit;cursor:pointer;touch-action:manipulation}
+.app{max-width:480px;height:100dvh;margin:0 auto;display:flex;flex-direction:column;position:relative;overflow:hidden;background:var(--bg)}
+
+/* top */
+.top{padding:max(10px,var(--sat)) 16px 2px;display:flex;justify-content:space-between;align-items:flex-start;position:relative;z-index:2}
+.lbl{font-size:12px;letter-spacing:2px;color:var(--muted)}
+.gold{font-size:34px;font-weight:800;line-height:1;color:var(--gold);transition:transform .08s}
+.gold.pop{transform:scale(1.06)}
+.rate{font-size:14px;color:var(--muted)}
+.right{display:flex;flex-direction:column;align-items:flex-end;gap:5px}
+.right .row{display:flex;gap:6px;align-items:center}
+.pill{display:flex;align-items:center;gap:5px;background:var(--panel2);padding:4px 11px;border-radius:999px;font-weight:700;font-size:14px;color:var(--gem);min-height:32px}
+.pill.sh{color:var(--shard);border:none;font-family:inherit;cursor:pointer}
+.iconbtn{width:32px;height:32px;border-radius:10px;border:none;background:var(--panel2);display:flex;align-items:center;justify-content:center;padding:0}
+.boosts{display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end}
+.boost{font-size:11px;font-weight:800;padding:1px 8px;border-radius:99px;background:var(--line);color:var(--text)}
+
+.depth{margin:2px 16px 0;display:flex;align-items:center;gap:10px;font-size:14px;color:var(--muted);position:relative;z-index:2}
+.depth b{color:var(--text)}
+.hpbar{flex:1;height:10px;border-radius:99px;background:var(--panel2);overflow:hidden}
+.hpfill{height:100%;border-radius:99px;transition:width .1s}
+
+/* stage + scene */
+.stage{position:relative;flex:0 0 auto;height:310px;display:flex;flex-direction:column;align-items:center;padding-top:18px;margin-top:4px;overflow:hidden}
+#world{position:absolute;inset:0;width:100%;height:100%;z-index:0;pointer-events:none;display:block}
+.twinkle{animation:tw 2.4s ease-in-out infinite}
+@keyframes tw{0%,100%{opacity:.35}50%{opacity:1}}
+
+.crystalBtn{width:166px;height:166px;border-radius:50%;border:4px solid var(--line);background:rgba(44,32,80,.75);display:flex;align-items:center;justify-content:center;padding:0;position:relative;z-index:2;transition:transform .05s}
+.crystalBtn:active{transform:scale(.94)}
+.crystalBtn.rainbow{border-color:#FFD1F7;box-shadow:0 0 30px rgba(255,180,240,.45)}
+.crystalBtn.boss{border-color:var(--boss);box-shadow:0 0 34px rgba(255,93,115,.45);animation:throb 1.2s ease-in-out infinite}
+@keyframes throb{50%{box-shadow:0 0 50px rgba(255,93,115,.7)}}
+.crystalBtn.hit svg{animation:shake .12s}
+@keyframes shake{0%{transform:translate(0,0)}25%{transform:translate(-4px,2px) rotate(-3deg)}50%{transform:translate(3px,-2px) rotate(2deg)}100%{transform:translate(0,0)}}
+.crystalBtn.breaking svg{animation:burst .35s ease-out}
+@keyframes burst{0%{transform:scale(1);opacity:1}60%{transform:scale(1.35);opacity:0}61%{transform:scale(.4);opacity:0}100%{transform:scale(1);opacity:1}}
+.tapline{margin-top:3px;font-size:14px;color:var(--text);text-align:center;position:relative;z-index:2;text-shadow:0 1px 4px #000,0 0 8px #000}
+.tapline b{color:var(--gold)}
+.combo{width:170px;margin-top:5px;display:flex;align-items:center;gap:8px;font-size:12px;font-weight:700;color:var(--text);position:relative;z-index:2;text-shadow:0 1px 4px #000}
+.combo .bar{flex:1;height:8px;border-radius:99px;background:rgba(44,32,80,.9);overflow:hidden}
+.combo .fill{height:100%;width:0;background:linear-gradient(90deg,var(--gem),var(--gold),var(--rush));border-radius:99px}
+
+.pip{position:absolute;left:calc(max(78px,21%) + 6px);bottom:16px;width:68px;height:80px;z-index:3;pointer-events:none}
+.pip #pipArm{transform-origin:60px 74px;transform-box:view-box}
+.pip.swing #pipArm{animation:swing .16s ease-in}
+@keyframes swing{0%{transform:rotate(-20deg)}55%{transform:rotate(60deg)}100%{transform:rotate(0)}}
+.pip .bodybob{animation:breathe 2.4s ease-in-out infinite;transform-box:view-box;transform-origin:50% 100%}
+@keyframes breathe{50%{transform:scaleY(1.02) translateY(-1px)}}
+.boltBuddy{position:absolute;right:calc(max(78px,21%) + 2px);top:34px;width:54px;height:54px;z-index:3;pointer-events:none;animation:hover 2s ease-in-out infinite alternate;display:none}
+@keyframes hover{to{transform:translateY(-10px)}}
+.boltBuddy.zap svg{filter:drop-shadow(0 0 10px #6FE3FF)}
+
+.float{position:absolute;pointer-events:none;font-weight:800;font-size:20px;color:var(--gold);animation:up .9s ease-out forwards;white-space:nowrap;text-shadow:0 2px 6px rgba(0,0,0,.6);z-index:6}
+.float.crit{color:var(--rush);font-size:26px}
+.float.bolt{color:var(--gem);font-size:16px}
+.float.mine{font-size:17px}
+@keyframes up{from{opacity:1;transform:translate(-50%,0) scale(1)}to{opacity:0;transform:translate(-50%,-60px) scale(1.1)}}
+.shard{position:absolute;width:10px;height:10px;pointer-events:none;z-index:5;clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%)}
+.nugget{position:absolute;width:62px;height:62px;border:none;background:transparent;z-index:7;animation:bob 1s ease-in-out infinite alternate;padding:0;filter:drop-shadow(0 0 14px rgba(245,196,81,.9))}
+@keyframes bob{from{transform:translateY(0) rotate(-8deg)}to{transform:translateY(-10px) rotate(8deg)}}
+.banner{position:absolute;top:4px;left:50%;transform:translateX(-50%);color:#2A1000;font-weight:800;padding:3px 14px;border-radius:999px;font-size:14px;display:none;z-index:6;white-space:nowrap}
+
+/* panel */
+.panel{flex:1;min-height:0;display:flex;flex-direction:column;padding:6px 12px 0}
+.subbar{display:flex;justify-content:space-between;align-items:center;margin:0 2px 8px;min-height:40px}
+.subbar h2{margin:0;font-size:18px}
+.seg{display:flex;background:var(--panel2);border-radius:12px;padding:3px}
+.seg button{border:none;background:transparent;color:var(--muted);font-weight:700;padding:6px 10px;border-radius:9px;font-size:13px;min-width:44px;min-height:34px}
+.seg button.on{background:var(--gold);color:#2A1A00}
+.list{flex:1;overflow-y:auto;padding-bottom:12px;-webkit-overflow-scrolling:touch}
+.sec{font-size:13px;letter-spacing:1.5px;color:var(--dim);margin:14px 4px 8px;text-transform:uppercase;font-weight:700}
+.card{display:flex;align-items:center;gap:12px;background:var(--panel);border-radius:18px;padding:10px 12px;margin-bottom:9px}
+.card.locked{opacity:.75}
+.card.done{opacity:.55}
+.ic{width:48px;height:48px;flex:0 0 48px;border-radius:14px;background:var(--line);display:flex;align-items:center;justify-content:center;overflow:hidden}
+.info{flex:1;min-width:0;display:flex;flex-direction:column}
+.name{font-weight:700;font-size:16px;line-height:1.2}
+.name .n{color:var(--gold)}
+.desc{font-size:13px;color:var(--muted);line-height:1.3}
+.ms{height:5px;border-radius:9px;background:var(--panel2);margin-top:5px;overflow:hidden}
+.ms div{height:100%;background:var(--gold)}
+.buy{min-width:88px;height:48px;border:none;border-radius:14px;background:var(--gold);color:#2A1A00;font-weight:800;font-size:15px;line-height:1.05;padding:0 8px}
+.buy small{display:block;font-size:11px;font-weight:700;opacity:.75}
+.buy:disabled{background:var(--line);color:#A898CF}
+.buy.alt{min-width:48px;width:48px;background:var(--panel2);color:var(--text);border:1px solid var(--line)}
+.buy.sh{background:var(--shard);color:#3A0F33}
+.buy.sh:disabled{background:var(--line);color:#A898CF}
+.buy.money{background:var(--good);color:#0B2A1A}
+.big{background:var(--panel);border-radius:18px;padding:18px;text-align:center;margin-bottom:10px}
+.big h3{margin:4px 0;font-size:22px}
+.big p{margin:6px 0;color:var(--muted);font-size:14px;line-height:1.4}
+.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.stat{background:var(--panel);border-radius:14px;padding:10px 12px}
+.stat b{display:block;font-size:18px}
+.stat span{font-size:12px;color:var(--muted)}
+.btnwide{width:100%;height:52px;border:none;border-radius:14px;font-weight:800;font-size:17px;background:linear-gradient(90deg,#2bc0e4,#8f5bff);color:#fff;margin-top:8px}
+.btnwide:disabled{background:var(--line);color:#A898CF}
+.cast{display:flex;gap:8px;overflow-x:auto;margin-bottom:6px;padding-bottom:4px}
+.castm{flex:0 0 70px;text-align:center;font-size:12px;color:var(--muted);line-height:1.2}
+.castm .face{width:60px;height:60px;margin:0 auto 3px;border-radius:50%;background:var(--panel2);border:2px solid var(--line);overflow:hidden}
+.castm.unk .face{filter:brightness(0) opacity(.5)}
+
+/* mines */
+.mine{background:var(--panel);border-radius:18px;padding:8px;margin-bottom:10px;position:relative}
+.mscene{height:112px;border-radius:13px;overflow:hidden;position:relative;cursor:pointer;border:none;padding:0;width:100%;display:block;background:#120C24}
+.mscene svg{width:100%;height:100%;display:block}
+.mscene.locked svg{filter:grayscale(.9) brightness(.35) blur(1px)}
+.mscene .a{animation-play-state:paused !important}
+.mscene.on .a{animation-play-state:running !important}
+.chip{position:absolute;left:8px;top:8px;background:rgba(18,12,36,.82);color:var(--text);font-size:12px;font-weight:700;padding:3px 10px;border-radius:99px;display:flex;align-items:center;gap:6px}
+.chip.tapme{left:50%;top:50%;transform:translate(-50%,-50%);font-size:14px;padding:6px 14px;background:var(--gold);color:#2A1A00;animation:blink 1.1s infinite}
+.chip .mini{width:22px;height:22px;border-radius:50%;overflow:hidden;background:var(--panel2)}
+.lv{position:absolute;right:8px;top:8px;background:rgba(18,12,36,.82);font-size:12px;font-weight:800;padding:3px 10px;border-radius:99px;color:var(--gold)}
+.mbar{height:8px;border-radius:99px;background:var(--panel2);margin:8px 2px 6px;overflow:hidden}
+.mbar div{height:100%;width:0;background:linear-gradient(90deg,var(--gold),var(--rush));border-radius:99px}
+.mrow{display:flex;align-items:center;gap:8px}
+.mrow .info{padding-left:4px}
+.mrow .buy{min-width:80px;height:46px;font-size:14px}
+.spin{animation:spin 2.4s linear infinite;transform-box:fill-box;transform-origin:center}
+@keyframes spin{to{transform:rotate(360deg)}}
+.dig{animation:dig .5s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:0% 100%}
+@keyframes dig{from{transform:rotate(-25deg)}to{transform:rotate(15deg)}}
+.lift{animation:lift 2.6s ease-in-out infinite alternate}
+@keyframes lift{to{transform:translateY(46px)}}
+.roll{animation:roll 4s linear infinite}
+@keyframes roll{from{transform:translateX(-80px)}to{transform:translateX(240px)}}
+.flow{animation:flow 1.2s linear infinite}
+@keyframes flow{to{transform:translateX(-40px)}}
+.pulse{animation:pulse 1.4s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+@keyframes pulse{50%{opacity:.45;transform:scale(.88)}}
+.rise{animation:rise 2s linear infinite}
+@keyframes rise{from{transform:translateY(0);opacity:1}to{transform:translateY(-60px);opacity:0}}
+.bobs{animation:bobs 2.6s ease-in-out infinite alternate}
+@keyframes bobs{to{transform:translateY(-8px)}}
+.fly{animation:fly 7s ease-in-out infinite alternate}
+@keyframes fly{to{transform:translateX(190px)}}
+.hammer{animation:ham .45s ease-in infinite alternate;transform-box:fill-box;transform-origin:100% 100%}
+@keyframes ham{from{transform:rotate(-40deg)}to{transform:rotate(8deg)}}
+.fall{animation:fall 2.4s linear infinite}
+@keyframes fall{from{transform:translate(0,0);opacity:1}to{transform:translate(-150px,95px);opacity:0}}
+.belt{animation:belt 2.4s linear infinite}
+@keyframes belt{from{transform:translateX(0)}to{transform:translateX(60px)}}
+
+/* shop */
+.hero{border-radius:20px;padding:16px;margin-bottom:10px;background:linear-gradient(135deg,#3B1D7A,#8F5BFF 60%,#FF6FB5);position:relative;overflow:hidden}
+.hero h3{margin:0;font-size:22px}
+.hero ul{margin:8px 0 10px;padding-left:18px;font-size:14px;line-height:1.45}
+.tag{display:inline-block;background:var(--gold);color:#2A1A00;font-size:11px;font-weight:800;padding:2px 9px;border-radius:99px;letter-spacing:.5px}
+.hero .buy{width:100%;height:50px;font-size:17px}
+.packs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:6px}
+.pack{background:var(--panel);border-radius:16px;padding:10px 6px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:4px}
+.pack b{font-size:18px;color:var(--shard)}
+.pack .buy{min-width:0;width:100%;height:40px;font-size:14px}
+.outfits{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.outfit{background:var(--panel);border-radius:16px;padding:8px;text-align:center;font-size:13px;font-weight:700;border:2px solid transparent}
+.outfit.on{border-color:var(--gold)}
+.outfit .face{width:64px;height:64px;margin:0 auto}
+.outfit .buy{min-width:0;width:100%;height:36px;font-size:13px;margin-top:4px}
+.note{font-size:13px;color:var(--muted);line-height:1.4;background:var(--panel);border-radius:14px;padding:10px 12px;margin-top:10px}
+
+/* nav */
+nav{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:2px;background:var(--nav);padding:6px 4px max(8px,var(--sab))}
+nav button{position:relative;height:50px;border:none;border-radius:12px;background:transparent;color:var(--muted);font-weight:700;font-size:12px;padding:0}
+nav button.on{background:var(--panel2);color:var(--gold)}
+nav .dot{position:absolute;top:6px;right:6px;width:8px;height:8px;border-radius:50%;background:var(--rush);display:none}
+
+/* dialogue */
+.dlg{position:absolute;inset:0;z-index:30;display:none;background:linear-gradient(180deg,rgba(5,2,15,.25),rgba(5,2,15,.82) 55%);cursor:pointer}
+.dlg.show{display:block}
+.dTitle{position:absolute;top:22%;left:0;right:0;text-align:center;font-size:24px;font-weight:800;color:var(--gold);text-shadow:0 3px 14px rgba(0,0,0,.8);padding:0 20px;animation:fadeT 2.5s forwards}
+@keyframes fadeT{0%{opacity:0;transform:translateY(10px)}15%,75%{opacity:1;transform:none}100%{opacity:0}}
+.bigPortrait{position:absolute;bottom:200px;width:150px;height:150px;filter:drop-shadow(0 8px 20px rgba(0,0,0,.6))}
+.bigPortrait.left{left:14px;animation:inL .3s}
+.bigPortrait.right{right:14px;animation:inR .3s}
+@keyframes inL{from{transform:translateX(-40px);opacity:0}}
+@keyframes inR{from{transform:translateX(40px);opacity:0}}
+.dBox{position:absolute;left:12px;right:12px;bottom:max(24px,var(--sab));min-height:168px;background:var(--panel2);border:2px solid var(--line);border-radius:22px;padding:14px 16px 12px}
+.dChap{font-size:12px;letter-spacing:1.5px;color:var(--dim);text-transform:uppercase}
+.dName{font-size:20px;font-weight:800;margin-top:2px}
+.dLine{font-size:17px;line-height:1.4;margin-top:4px;min-height:72px}
+.dHint{font-size:13px;color:var(--muted);text-align:right;animation:blink 1s infinite}
+.dSkip{position:absolute;top:max(14px,var(--sat));right:14px;height:40px;padding:0 16px;border-radius:12px;border:1px solid var(--line);background:rgba(18,12,36,.8);color:var(--text);font-weight:700}
+@keyframes blink{50%{opacity:.5}}
+
+/* modal + toast */
+.modal{position:fixed;inset:0;background:rgba(5,2,15,.7);display:none;align-items:center;justify-content:center;padding:calc(20px + var(--sat)) 20px calc(20px + var(--sab));z-index:40}
+.modal.show{display:flex}
+.box{max-height:85vh;overflow-y:auto;background:var(--panel2);border:1px solid var(--line);border-radius:22px;padding:22px;max-width:340px;width:100%;text-align:center}
+.box h2{margin:0 0 6px;font-size:22px}
+.box .pp{text-align:left;font-size:14px}
+.box p{color:var(--muted);font-size:15px;line-height:1.4;margin:6px 0}
+.box .amt{font-size:34px;font-weight:800;color:var(--gold)}
+.box button{height:48px;padding:0 22px;border:none;border-radius:14px;background:var(--gold);color:#2A1A00;font-weight:800;font-size:16px;margin:8px 4px 0}
+.box button.ghost{background:transparent;color:var(--text);border:1px solid var(--line)}
+.toasts{position:absolute;top:calc(112px + var(--sat));left:0;right:0;display:flex;flex-direction:column;align-items:center;gap:6px;pointer-events:none;z-index:15}
+.toast{background:var(--panel2);border:1px solid var(--gold);color:var(--text);padding:8px 14px;border-radius:14px;font-size:14px;font-weight:700;animation:toast 3s forwards;max-width:90%;text-align:center}
+@keyframes toast{0%{opacity:0;transform:translateY(-10px)}10%,85%{opacity:1;transform:none}100%{opacity:0}}
+</style>
+</head>
+<body>
+<div class="app" id="app">
+  <div class="top">
+    <div>
+      <div class="lbl">GOLD</div>
+      <div class="gold" id="gold">0</div>
+      <div class="rate"><span id="rate">0</span>/sec · <b id="tapVal" style="color:var(--gold)">+1</b> per tap</div>
+    </div>
+    <div class="right">
+      <div class="row"><div class="pill"><span id="gemIcon"></span><span id="gems">0</span></div><button class="pill sh" id="shardPill" aria-label="Star Shards – open shop"><span id="shardIcon"></span><span id="shards">0</span></button><button class="iconbtn" id="soundBtn" aria-label="Toggle sound"></button></div>
+      <div class="boosts" id="boosts"></div>
+    </div>
+  </div>
+
+  <div class="depth"><span>Depth <b id="depth">1</b> · <span id="tierName">Amethyst</span></span><div class="hpbar"><div class="hpfill" id="hp"></div></div></div>
+
+  <div class="stage" id="stage">
+    <canvas id="world" aria-hidden="true"></canvas>
+    <div class="banner" id="banner"></div>
+    <div class="pip" id="pip"></div>
+    <div class="boltBuddy" id="boltBuddy"></div>
+    <button class="crystalBtn" id="crystal" aria-label="Mine the crystal"></button>
+    <div class="combo"><span>COMBO</span><div class="bar"><div class="fill" id="comboFill"></div></div><span id="comboX">×1.0</span></div>
+  </div>
+  <div class="toasts" id="toasts"></div>
+
+  <div class="panel">
+    <div class="subbar" id="subbar"></div>
+    <div class="list" id="list"></div>
+  </div>
+
+  <nav id="nav">
+    <button data-tab="workers" class="on">Crew<i class="dot" id="dot-workers"></i></button>
+    <button data-tab="mines">Mines<i class="dot" id="dot-mines"></i></button>
+    <button data-tab="upgrades">Upgrades<i class="dot" id="dot-upgrades"></i></button>
+    <button data-tab="story">Story<i class="dot" id="dot-story"></i></button>
+    <button data-tab="shop">Shop<i class="dot" id="dot-shop"></i></button>
+    <button data-tab="more">More<i class="dot" id="dot-more"></i></button>
+  </nav>
+
+  <div class="dlg" id="dlg">
+    <div id="dTitleWrap"></div>
+    <div class="bigPortrait" id="dPortrait"></div>
+    <button class="dSkip" id="dSkip">Skip</button>
+    <div class="dBox"><div class="dChap" id="dChap"></div><div class="dName" id="dName"></div><div class="dLine" id="dLine"></div><div class="dHint">Tap to continue ›</div></div>
+  </div>
+</div>
+<div class="modal" id="modal"><div class="box" id="box"></div></div>
+
+<script src="native.js"></script>
+<script>
+// ================= ICONS =================
+const ico = (d, c = '#F5C451', s = 26) => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+const P = {
+  pick:'<path d="M14 4l6 6M4 20l10-10M14 4c3-1 5 1 6 6"/>',
+  cart:'<rect x="3" y="7" width="18" height="9" rx="2"/><circle cx="7" cy="19" r="2"/><circle cx="17" cy="19" r="2"/>',
+  drill:'<path d="M4 8h9l3 4-3 4H4z"/><path d="M16 12h5"/><path d="M7 16v4"/>',
+  dyn:'<rect x="5" y="9" width="10" height="11" rx="2"/><path d="M10 9V6c0-2 3-3 5-1l2 2"/><path d="M18 4l1-1M20 7h1M17 2V1"/>',
+  robot:'<rect x="5" y="8" width="14" height="11" rx="3"/><path d="M12 8V4"/><circle cx="12" cy="3" r="1"/><circle cx="9" cy="13" r="1.3"/><circle cx="15" cy="13" r="1.3"/><path d="M9 17h6"/>',
+  mount:'<path d="M2 20l7-12 4 6 3-4 6 10z"/>',
+  portal:'<circle cx="12" cy="12" r="9"/><path d="M12 7a5 5 0 1 1-5 5"/><circle cx="12" cy="12" r="1.5"/>',
+  lock:'<rect x="5" y="10" width="14" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/>',
+  gem:'<path d="M6 3h12l4 6-10 12L2 9z"/><path d="M2 9h20M12 21 8 9l4-6 4 6z"/>',
+  shard:'<path d="M12 2l2.6 7.4L22 12l-7.4 2.6L12 22l-2.6-7.4L2 12l7.4-2.6z"/>',
+  bolt:'<path d="M13 2 4 14h7l-1 8 9-12h-7z"/>',
+  eye:'<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
+  clover:'<circle cx="9" cy="9" r="3"/><circle cx="15" cy="9" r="3"/><circle cx="9" cy="15" r="3"/><circle cx="15" cy="15" r="3"/><path d="M12 12l5 9"/>',
+  cup:'<path d="M4 8h12v6a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5z"/><path d="M16 10h2a2 2 0 0 1 0 4h-2"/><path d="M8 2v3M12 2v3"/>',
+  brain:'<path d="M9 4a3 3 0 0 0-3 3 3 3 0 0 0-2 5 3 3 0 0 0 3 5 3 3 0 0 0 5 1V5a3 3 0 0 0-3-1z"/><path d="M15 4a3 3 0 0 1 3 3 3 3 0 0 1 2 5 3 3 0 0 1-3 5 3 3 0 0 1-5 1"/>',
+  clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/>',
+  hand:'<path d="M8 13V5a2 2 0 0 1 4 0v6"/><path d="M12 11V4a2 2 0 0 1 4 0v8"/><path d="M16 9a2 2 0 0 1 4 0v5a8 8 0 0 1-8 8h-1a7 7 0 0 1-6-4l-2-4a2 2 0 0 1 3-2l2 3"/>',
+  star:'<path d="M12 2l3 7h7l-5.5 4.5 2 7.5L12 17l-6.5 4 2-7.5L2 9h7z"/>',
+  trophy:'<path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M7 6H4a3 3 0 0 0 3 4M17 6h3a3 3 0 0 1-3 4"/>',
+  sound:'<path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16 9a4 4 0 0 1 0 6M19 6a8 8 0 0 1 0 12"/>',
+  mute:'<path d="M4 9v6h4l5 4V5L8 9z"/><path d="M17 9l5 6M22 9l-5 6"/>',
+  check:'<path d="M5 12l5 5 9-10"/>',
+  play:'<path d="M7 4l13 8-13 8z"/>',
+  gift:'<rect x="3" y="9" width="18" height="12" rx="2"/><path d="M3 13h18M12 9v12"/><path d="M12 9c-2-4-7-4-6 0M12 9c2-4 7-4 6 0"/>',
+  lamp:'<path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10.5V16h8v-2.5A6 6 0 0 0 12 3z"/>',
+  magnet:'<path d="M6 3v8a6 6 0 0 0 12 0V3"/><path d="M6 7h4M14 7h4"/>',
+};
+
+// ================= OUTFITS =================
+const OUTFITS = {
+  basic:{ name:'Classic',             dome:'#FF9F43', hi:'#FFC98A', brim:'#E07F1F', lamp:'#FFF3B0', body:'#3E6FD8', pick:'#C0C8D8' },
+  astro:{ name:'Astronaut',           dome:'#E8ECF6', hi:'#FFFFFF', brim:'#9AA6C4', lamp:'#6FE3FF', body:'#C9D1E6', pick:'#6FE3FF', cost:120 },
+  lava: { name:'Lava Suit',           dome:'#E63B5A', hi:'#FF9AA8', brim:'#B3203E', lamp:'#FFC966', body:'#8A2A3A', pick:'#FF8A5B', cost:120 },
+  gold: { name:'Golden Miner',        dome:'#F5C451', hi:'#FFF1B8', brim:'#C98A12', lamp:'#FF6FB5', body:'#C98A12', pick:'#F5C451', supporter:true },
+  crown:{ name:'Crown of Lanternfall',dome:'#F5C451', hi:'#FFF1B8', brim:'#C98A12', lamp:'#6FE3FF', body:'#6C3BDB', pick:'#CDB0FF', crown:true, story:'m_forge_50' },
+};
+const curOutfit = () => OUTFITS[S.outfit] || OUTFITS.basic;
+
+// ================= CHARACTER ART (all original) =================
+const FACE = {
+  pip: (o = curOutfit()) => `
+    <circle cx="50" cy="58" r="30" fill="#F2C79B"/>
+    <path d="M23 58 Q22 70 30 78" stroke="#8A5A33" stroke-width="5" fill="none" stroke-linecap="round"/>
+    <path d="M77 58 Q78 70 70 78" stroke="#8A5A33" stroke-width="5" fill="none" stroke-linecap="round"/>
+    ${o.crown
+      ? `<path d="M22 46 Q50 30 78 46 L78 52 L22 52Z" fill="#8A5A33"/><path d="M20 50 L23 20 L36 36 L50 12 L64 36 L77 20 L80 50Z" fill="${o.dome}"/><circle cx="50" cy="30" r="4.5" fill="#6FE3FF"/><circle cx="34" cy="42" r="3" fill="#FF6FB5"/><circle cx="66" cy="42" r="3" fill="#5EE0A0"/><rect x="18" y="46" width="64" height="8" rx="4" fill="${o.brim}"/>`
+      : `<path d="M18 50 Q50 6 82 50 Z" fill="${o.dome}"/><path d="M30 34 Q40 22 52 20" stroke="${o.hi}" stroke-width="4" fill="none" stroke-linecap="round"/>
+         <rect x="14" y="46" width="72" height="9" rx="4.5" fill="${o.brim}"/><circle cx="50" cy="32" r="8.5" fill="${o.lamp}" stroke="${o.brim}" stroke-width="3"/>`}
+    <ellipse cx="39" cy="64" rx="4.5" ry="5.5" fill="#2A1A3A"/><ellipse cx="61" cy="64" rx="4.5" ry="5.5" fill="#2A1A3A"/>
+    <circle cx="40.6" cy="62" r="1.7" fill="#fff"/><circle cx="62.6" cy="62" r="1.7" fill="#fff"/>
+    <ellipse cx="30" cy="74" rx="5" ry="3.5" fill="#FF8A8A" opacity=".55"/><ellipse cx="70" cy="74" rx="5" ry="3.5" fill="#FF8A8A" opacity=".55"/>
+    <path d="M42 76 Q50 84 58 76" stroke="#2A1A3A" stroke-width="3" fill="none" stroke-linecap="round"/>`,
+  ozzy: () => `
+    <circle cx="50" cy="54" r="26" fill="#EBC09A"/>
+    <path d="M23 56 Q24 96 50 97 Q76 96 77 56 Q64 72 50 70 Q36 72 23 56Z" fill="#F1F1F6"/>
+    <path d="M30 60 Q32 84 50 90 M70 60 Q68 84 50 90" stroke="#D6D6E0" stroke-width="2" fill="none"/>
+    <path d="M35 68 Q43 61 50 67 Q57 61 65 68 Q57 74 50 70 Q43 74 35 68Z" fill="#fff" stroke="#D6D6E0" stroke-width="1.5"/>
+    <circle cx="50" cy="60" r="4.5" fill="#E0A57E"/>
+    <path d="M28 33 Q30 9 50 9 Q70 9 72 33Z" fill="#9A6438"/><rect x="28" y="25" width="44" height="6" fill="#5A3720"/>
+    <rect x="14" y="31" width="72" height="7" rx="3.5" fill="#7A4E2D"/>
+    <path d="M33 43 l12 -2 M55 41 l12 2" stroke="#fff" stroke-width="4" stroke-linecap="round"/>
+    <circle cx="40" cy="50" r="3" fill="#2A1A3A"/><circle cx="60" cy="50" r="3" fill="#2A1A3A"/>
+    <circle cx="40" cy="50" r="7.5" stroke="#C9A24A" stroke-width="2" fill="rgba(255,255,255,.12)"/><circle cx="60" cy="50" r="7.5" stroke="#C9A24A" stroke-width="2" fill="rgba(255,255,255,.12)"/>
+    <path d="M47.5 50 h5" stroke="#C9A24A" stroke-width="2"/>`,
+  bolt: () => `
+    <path d="M50 22 V10" stroke="#9AA6C4" stroke-width="3"/><circle cx="50" cy="8" r="5" fill="#FF8A5B"/>
+    <rect x="9" y="42" width="10" height="20" rx="4" fill="#7C88A8"/><rect x="81" y="42" width="10" height="20" rx="4" fill="#7C88A8"/>
+    <rect x="17" y="22" width="66" height="60" rx="18" fill="#B3BDD6"/><rect x="17" y="22" width="66" height="14" rx="7" fill="#C9D1E6"/>
+    <rect x="25" y="34" width="50" height="34" rx="10" fill="#15213A"/>
+    <rect x="33" y="42" width="11" height="14" rx="5" fill="#6FE3FF"/><rect x="56" y="42" width="11" height="14" rx="5" fill="#6FE3FF"/>
+    <rect x="35" y="44" width="4" height="4" rx="2" fill="#E6FBFF"/><rect x="58" y="44" width="4" height="4" rx="2" fill="#E6FBFF"/>
+    <path d="M41 61 Q50 66 59 61" stroke="#6FE3FF" stroke-width="3" fill="none" stroke-linecap="round"/>
+    <rect x="34" y="82" width="32" height="10" rx="4" fill="#7C88A8"/>`,
+  vesper: () => `
+    <path d="M26 34 Q8 70 22 98 L36 72Z" fill="#3B1D7A"/><path d="M74 34 Q92 70 78 98 L64 72Z" fill="#3B1D7A"/>
+    <polygon points="50,22 76,36 76,66 50,88 24,66 24,36" fill="#B48CFF"/>
+    <polygon points="50,22 76,36 50,50 24,36" fill="#CDB0FF" opacity=".8"/><polygon points="24,66 50,88 50,60" fill="#8F5BFF" opacity=".6"/>
+    <polygon points="28,30 33,6 41,26" fill="#CDB0FF"/><polygon points="43,24 50,0 57,24" fill="#E6D6FF"/><polygon points="59,26 67,6 72,30" fill="#CDB0FF"/>
+    <polygon points="50,36 54,41 50,46 46,41" fill="#FF6FB5"/>
+    <ellipse cx="40" cy="55" rx="6" ry="3.6" fill="#6FE3FF"/><ellipse cx="60" cy="55" rx="6" ry="3.6" fill="#6FE3FF"/>
+    <circle cx="40" cy="55" r="1.6" fill="#fff"/><circle cx="60" cy="55" r="1.6" fill="#fff"/>
+    <path d="M43 72 Q50 76 57 72" stroke="#4A2A8A" stroke-width="2.5" fill="none" stroke-linecap="round"/>`,
+  mole: () => `
+    <ellipse cx="50" cy="64" rx="33" ry="29" fill="#6B4A3A"/><ellipse cx="50" cy="74" rx="15" ry="11" fill="#C99A86"/>
+    <ellipse cx="50" cy="67" rx="6.5" ry="5" fill="#FF8FA3"/>
+    <path d="M36 74 l-14 -3 M36 78 l-14 2 M64 74 l14 -3 M64 78 l14 2" stroke="#E8D3C8" stroke-width="1.5"/>
+    <circle cx="39" cy="54" r="2.5" fill="#120C24"/><circle cx="61" cy="54" r="2.5" fill="#120C24"/>
+    <circle cx="39" cy="54" r="7" stroke="#F5C451" stroke-width="2" fill="rgba(255,255,255,.1)"/><circle cx="61" cy="54" r="7" stroke="#F5C451" stroke-width="2" fill="rgba(255,255,255,.1)"/>
+    <path d="M46 54 h8" stroke="#F5C451" stroke-width="2"/>
+    <rect x="35" y="12" width="30" height="24" rx="3" fill="#241A30"/><rect x="35" y="29" width="30" height="5" fill="#FF8A5B"/><rect x="25" y="34" width="50" height="6" rx="3" fill="#241A30"/>`,
+  voice: () => `<circle cx="50" cy="55" r="34" fill="#0B0717"/><path d="M22 40 Q50 10 78 40" stroke="#3B1D7A" stroke-width="4" fill="none"/>
+    <ellipse cx="38" cy="55" rx="7" ry="3" fill="#CDB0FF"/><ellipse cx="62" cy="55" rx="7" ry="3" fill="#CDB0FF"/>`,
+  nell: () => `
+    <circle cx="20" cy="60" r="12" fill="#A0522D"/><circle cx="80" cy="60" r="12" fill="#A0522D"/>
+    <circle cx="13" cy="68" r="5" fill="#F5C451"/><circle cx="87" cy="68" r="5" fill="#F5C451"/>
+    <circle cx="50" cy="58" r="28" fill="#F6CFA6"/>
+    <path d="M22 54 Q26 26 50 26 Q74 26 78 54 Q70 40 58 42 Q52 34 44 42 Q30 40 22 54Z" fill="#A0522D"/>
+    <path d="M24 44 Q50 28 76 44" stroke="#F5C451" stroke-width="5" fill="none" stroke-linecap="round"/>
+    <ellipse cx="40" cy="59" rx="4" ry="5" fill="#2A1A3A"/><ellipse cx="60" cy="59" rx="4" ry="5" fill="#2A1A3A"/>
+    <circle cx="41.4" cy="57.4" r="1.5" fill="#fff"/><circle cx="61.4" cy="57.4" r="1.5" fill="#fff"/>
+    <g fill="#C9774A"><circle cx="33" cy="68" r="1.4"/><circle cx="37" cy="70" r="1.4"/><circle cx="63" cy="70" r="1.4"/><circle cx="67" cy="68" r="1.4"/></g>
+    <path d="M40 72 Q50 84 60 72Z" fill="#8A2A3A"/><path d="M43 73 h14" stroke="#fff" stroke-width="2.5"/>`,
+  rusty: () => `
+    <circle cx="27" cy="38" r="8" fill="#6E4630"/><circle cx="73" cy="38" r="8" fill="#6E4630"/>
+    <ellipse cx="50" cy="60" rx="32" ry="30" fill="#8A5A3C"/><ellipse cx="50" cy="72" rx="20" ry="15" fill="#D9B48F"/>
+    <ellipse cx="50" cy="64" rx="7" ry="5" fill="#2A1A20"/>
+    <path d="M34 72 l-16 -2 M34 76 l-16 3 M66 72 l16 -2 M66 76 l16 3" stroke="#F1E3D0" stroke-width="1.5"/>
+    <circle cx="38" cy="52" r="4" fill="#120C24"/><circle cx="62" cy="52" r="4" fill="#120C24"/><circle cx="39.4" cy="50.6" r="1.3" fill="#fff"/><circle cx="63.4" cy="50.6" r="1.3" fill="#fff"/>
+    <path d="M44 78 Q50 82 56 78" stroke="#6E4630" stroke-width="2.5" fill="none"/>
+    <path d="M26 34 Q50 16 74 34 Z" fill="#F4F4FA"/><rect x="24" y="32" width="52" height="7" rx="3" fill="#2F58B5"/><rect x="58" y="34" width="22" height="5" rx="2.5" fill="#1D2E5A"/>
+    <circle cx="50" cy="26" r="3" fill="#F5C451"/>`,
+  twins: () => `
+    <g><circle cx="31" cy="60" r="21" fill="#F2C79B"/><path d="M10 58 Q12 34 31 34 Q50 34 52 58 Q44 46 31 46 Q18 46 10 58Z" fill="#D9573B"/>
+    <circle cx="23" cy="44" r="6" fill="#6FE3FF" stroke="#3A3555" stroke-width="3"/><circle cx="39" cy="44" r="6" fill="#6FE3FF" stroke="#3A3555" stroke-width="3"/>
+    <circle cx="25" cy="61" r="2.6" fill="#2A1A3A"/><circle cx="37" cy="61" r="2.6" fill="#2A1A3A"/><path d="M26 70 Q31 74 36 70" stroke="#2A1A3A" stroke-width="2.2" fill="none"/>
+    <path d="M22 78 l-6 6" stroke="#3A3555" stroke-width="3"/></g>
+    <g><circle cx="69" cy="64" r="21" fill="#D9A27A"/><path d="M48 62 Q50 38 69 38 Q88 38 90 62 Q82 50 69 50 Q56 50 48 62Z" fill="#2A1A3A"/>
+    <circle cx="61" cy="48" r="6" fill="#FF8A5B" stroke="#3A3555" stroke-width="3"/><circle cx="77" cy="48" r="6" fill="#FF8A5B" stroke="#3A3555" stroke-width="3"/>
+    <circle cx="63" cy="65" r="2.6" fill="#2A1A3A"/><circle cx="75" cy="65" r="2.6" fill="#2A1A3A"/><path d="M64 74 Q69 78 74 74" stroke="#2A1A3A" stroke-width="2.2" fill="none"/></g>`,
+  lumen: () => `
+    <path d="M50 50 Q10 10 6 50 Q8 80 46 64Z" fill="#B48CFF"/><path d="M50 50 Q90 10 94 50 Q92 80 54 64Z" fill="#B48CFF"/>
+    <circle cx="22" cy="44" r="8" fill="#6FE3FF" opacity=".8"/><circle cx="78" cy="44" r="8" fill="#6FE3FF" opacity=".8"/>
+    <path d="M40 30 Q30 10 22 8 M60 30 Q70 10 78 8" stroke="#EDE3C8" stroke-width="3" fill="none" stroke-linecap="round"/>
+    <circle cx="50" cy="56" r="22" fill="#EDE3C8"/><path d="M30 50 q4 -6 8 0 q4 -6 8 0 q4 -6 8 0 q4 -6 8 0 q4 -6 8 0" stroke="#D6C9A6" stroke-width="2" fill="none"/>
+    <circle cx="42" cy="58" r="3" fill="#2A1A3A"/><circle cx="58" cy="58" r="3" fill="#2A1A3A"/>
+    <circle cx="42" cy="58" r="7" stroke="#C9A24A" stroke-width="2" fill="none"/><circle cx="58" cy="58" r="7" stroke="#C9A24A" stroke-width="2" fill="none"/><path d="M49 58 h2" stroke="#C9A24A" stroke-width="2"/>
+    <path d="M45 68 Q50 72 55 68" stroke="#2A1A3A" stroke-width="2" fill="none"/>
+    <path d="M40 80 L50 84 L60 80 L60 90 L50 86 L40 90Z" fill="#FF6FB5"/>`,
+  brim: () => `
+    <ellipse cx="50" cy="62" rx="34" ry="28" fill="#FF7A3D"/>
+    <g fill="#FFC966"><circle cx="28" cy="58" r="4"/><circle cx="72" cy="56" r="3"/><circle cx="64" cy="80" r="3.5"/><circle cx="36" cy="80" r="2.5"/></g>
+    <circle cx="36" cy="40" r="12" fill="#FF7A3D"/><circle cx="64" cy="40" r="12" fill="#FF7A3D"/>
+    <circle cx="36" cy="40" r="8" fill="#fff"/><circle cx="64" cy="40" r="8" fill="#fff"/><circle cx="38" cy="41" r="4.5" fill="#2A1A3A"/><circle cx="66" cy="41" r="4.5" fill="#2A1A3A"/>
+    <path d="M24 30 Q50 18 76 30" stroke="#3A3555" stroke-width="5" fill="none"/><circle cx="50" cy="24" r="6" fill="#6FE3FF" stroke="#3A3555" stroke-width="3"/>
+    <path d="M28 66 Q50 84 72 66" stroke="#8A2A1A" stroke-width="3.5" fill="#B3301E"/>
+    <circle cx="44" cy="58" r="1.6" fill="#8A2A1A"/><circle cx="56" cy="58" r="1.6" fill="#8A2A1A"/>`,
+  zeph: () => `
+    <path d="M30 82 Q10 86 4 98 L40 92Z" fill="#E63B5A"/>
+    <circle cx="50" cy="58" r="27" fill="#C98E6A"/>
+    <path d="M22 56 Q22 26 50 24 Q78 26 78 56 L72 50 Q50 40 28 50Z" fill="#7A4E2D"/>
+    <path d="M22 54 Q16 66 22 74" stroke="#7A4E2D" stroke-width="7" stroke-linecap="round" fill="none"/><path d="M78 54 Q84 66 78 74" stroke="#7A4E2D" stroke-width="7" stroke-linecap="round" fill="none"/>
+    <rect x="28" y="34" width="44" height="12" rx="6" fill="#3A3555"/><circle cx="39" cy="40" r="7" fill="#9FD8FF" stroke="#C9A24A" stroke-width="2.5"/><circle cx="61" cy="40" r="7" fill="#9FD8FF" stroke="#C9A24A" stroke-width="2.5"/>
+    <circle cx="40" cy="60" r="3" fill="#2A1A3A"/><circle cx="60" cy="60" r="3" fill="#2A1A3A"/>
+    <path d="M40 70 Q50 78 60 70" stroke="#2A1A3A" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+    <path d="M28 80 Q50 92 72 80 L70 88 Q50 98 30 88Z" fill="#E63B5A"/>`,
+  astra: () => `
+    <polygon points="50,6 61,38 95,38 67,58 78,92 50,72 22,92 33,58 5,38 39,38" fill="#FFE59A"/>
+    <polygon points="50,16 58,40 50,62 42,40" fill="#FFF7D6"/>
+    <circle cx="42" cy="50" r="3.2" fill="#3B1D7A"/><circle cx="58" cy="50" r="3.2" fill="#3B1D7A"/>
+    <ellipse cx="36" cy="58" rx="4" ry="2.5" fill="#FF8FA3" opacity=".7"/><ellipse cx="64" cy="58" rx="4" ry="2.5" fill="#FF8FA3" opacity=".7"/>
+    <path d="M44 60 Q50 66 56 60" stroke="#3B1D7A" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+    <circle cx="14" cy="16" r="2" fill="#fff"/><circle cx="86" cy="14" r="2.5" fill="#fff"/><circle cx="90" cy="70" r="1.6" fill="#fff"/>`,
+};
+const faceSVG = (k, size = '100%') => `<svg viewBox="0 0 100 100" width="${size}" height="${size}" aria-hidden="true">${FACE[k]()}</svg>`;
+const CHARS = {
+  pip:   { name:'Pip',              color:'#FF9F43', side:'left' },
+  ozzy:  { name:'Grandpa Ozzy',     color:'#F5C451', side:'right' },
+  mole:  { name:'Mumbles',          color:'#E8A87C', side:'right' },
+  bolt:  { name:'Bolt',             color:'#6FE3FF', side:'right' },
+  voice: { name:'???',              color:'#8C7BB5', side:'right' },
+  vesper:{ name:'Queen Vesper',     color:'#CDB0FF', side:'right' },
+  nell:  { name:'Nell',             color:'#F5C451', side:'right' },
+  rusty: { name:'Captain Rusty',    color:'#D9B48F', side:'right' },
+  twins: { name:'Ada & Ida',        color:'#FF8A5B', side:'right' },
+  lumen: { name:'Professor Lumen',  color:'#B48CFF', side:'right' },
+  brim:  { name:'Brimstone',        color:'#FF7A3D', side:'right' },
+  zeph:  { name:'Captain Zephyra',  color:'#9FD8FF', side:'right' },
+  astra: { name:'Astra',            color:'#FFE59A', side:'right' },
+};
+const pipSprite = () => { const o = curOutfit(); return `<svg viewBox="0 0 110 130" width="100%" height="100%" aria-hidden="true">
+  <ellipse cx="45" cy="126" rx="30" ry="4" fill="rgba(0,0,0,.35)"/>
+  <g class="bodybob">
+    <rect x="28" y="100" width="12" height="20" rx="3" fill="#3A2A55"/><rect x="48" y="100" width="12" height="20" rx="3" fill="#3A2A55"/>
+    <rect x="25" y="116" width="17" height="9" rx="4" fill="#5A3720"/><rect x="46" y="116" width="17" height="9" rx="4" fill="#5A3720"/>
+    <rect x="22" y="64" width="44" height="42" rx="12" fill="${o.body}"/><rect x="30" y="64" width="28" height="18" rx="4" fill="rgba(0,0,0,.18)"/>
+    <circle cx="34" cy="80" r="2.5" fill="#F5C451"/><circle cx="54" cy="80" r="2.5" fill="#F5C451"/>
+    <path d="M24 70 Q14 84 22 96" stroke="#F2C79B" stroke-width="8" fill="none" stroke-linecap="round"/>
+    <g transform="translate(9 0) scale(.7)">${FACE.pip(o)}</g>
+  </g>
+  <g id="pipArm"><path d="M60 74 L78 58" stroke="#F2C79B" stroke-width="8" stroke-linecap="round"/>
+    <path d="M76 62 L90 22" stroke="#8A5A33" stroke-width="5" stroke-linecap="round"/>
+    <path d="M72 24 Q90 10 108 26" stroke="${o.pick}" stroke-width="6" fill="none" stroke-linecap="round"/></g>
+</svg>`; };
+const WALKERS = {
+  miner:`<svg viewBox="0 0 28 28" width="28" height="28"><rect x="9" y="14" width="10" height="10" rx="3" fill="#3E6FD8"/><circle cx="14" cy="10" r="5" fill="#F2C79B"/><path d="M8 9 Q14 1 20 9Z" fill="#FF9F43"/><rect x="10" y="24" width="3" height="4" fill="#3A2A55"/><rect x="15" y="24" width="3" height="4" fill="#3A2A55"/></svg>`,
+  cart:`<svg viewBox="0 0 28 28" width="28" height="28"><path d="M5 10 l3 -4 l4 3 l4 -4 l4 4 l3 -2 l1 3z" fill="#F5C451"/><rect x="3" y="11" width="22" height="10" rx="2" fill="#7A4E2D"/><circle cx="8" cy="23" r="3" fill="#3A3555"/><circle cx="20" cy="23" r="3" fill="#3A3555"/></svg>`,
+  drill:`<svg viewBox="0 0 28 28" width="28" height="28"><rect x="3" y="10" width="14" height="10" rx="3" fill="#F5A623"/><path d="M17 11 l9 4 -9 4z" fill="#C0C8D8"/><circle cx="7" cy="23" r="3" fill="#3A3555"/><circle cx="14" cy="23" r="3" fill="#3A3555"/></svg>`,
+  dyn:`<svg viewBox="0 0 28 28" width="28" height="28"><rect x="9" y="14" width="10" height="10" rx="3" fill="#E63B5A"/><circle cx="14" cy="10" r="5" fill="#F2C79B"/><path d="M8 9 Q14 1 20 9Z" fill="#FF5D73"/><rect x="20" y="12" width="4" height="9" rx="1" fill="#E63B5A"/><path d="M22 12 q1 -3 3 -3" stroke="#F5C451" stroke-width="1.5" fill="none"/></svg>`,
+  robot:`<svg viewBox="0 0 28 28" width="28" height="28"><rect x="6" y="8" width="16" height="14" rx="4" fill="#B3BDD6"/><rect x="9" y="11" width="10" height="6" rx="2" fill="#15213A"/><circle cx="12" cy="14" r="1.5" fill="#6FE3FF"/><circle cx="16" cy="14" r="1.5" fill="#6FE3FF"/><path d="M14 8 V4" stroke="#9AA6C4" stroke-width="2"/><circle cx="10" cy="24" r="3" fill="#3A3555"/><circle cx="18" cy="24" r="3" fill="#3A3555"/></svg>`,
+  quarry:`<svg viewBox="0 0 28 28" width="28" height="28"><rect x="2" y="12" width="24" height="9" rx="2" fill="#F5C451"/><rect x="16" y="6" width="9" height="7" rx="1" fill="#C77F0E"/><path d="M4 12 L10 4 L13 6" stroke="#8C7BB5" stroke-width="2" fill="none"/><circle cx="7" cy="23" r="3" fill="#3A3555"/><circle cx="20" cy="23" r="3" fill="#3A3555"/></svg>`,
+  portal:`<svg viewBox="0 0 28 28" width="28" height="28"><circle cx="14" cy="14" r="11" fill="none" stroke="#B48CFF" stroke-width="3"/><circle cx="14" cy="14" r="6" fill="#6FE3FF" opacity=".7"/></svg>`,
+};
+const nuggetSVG = `<svg viewBox="0 0 64 64" width="62" height="62" aria-hidden="true"><path d="M10 38 L16 20 L32 12 L50 18 L56 36 L44 52 L22 52Z" fill="#F5C451"/><path d="M16 20 L32 12 L34 28 L20 34Z" fill="#FFE59A"/><path d="M34 28 L50 18 L56 36Z" fill="#E0A82E"/><path d="M20 34 L34 28 L44 52 L22 52Z" fill="#C98A12"/><circle cx="24" cy="22" r="3" fill="#fff" opacity=".8"/></svg>`;
+
+// ================= MINE SCENES (animated SVG) =================
+const MINE_ART = {
+  pebble: () => `<svg viewBox="0 0 360 112" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+    <rect width="360" height="112" fill="#2C2050"/><circle cx="300" cy="26" r="14" fill="#FFE59A" opacity=".8"/>
+    <path d="M0 72 Q90 62 180 74 T360 68 V112 H0Z" fill="#7A563F"/><path d="M0 84 Q120 78 240 88 T360 84 V112 H0Z" fill="#6B4A3A"/>
+    <ellipse cx="190" cy="84" rx="48" ry="11" fill="#3A2418"/>
+    <g fill="#9C96BA"><circle cx="268" cy="80" r="6"/><circle cx="280" cy="82" r="5"/><circle cx="274" cy="74" r="5"/><circle cx="288" cy="78" r="4"/><circle cx="262" cy="84" r="4"/></g>
+    <rect x="236" y="70" width="18" height="16" rx="3" fill="#8A5A33"/><path d="M236 70 Q245 60 254 70" stroke="#C0C8D8" stroke-width="2" fill="none"/>
+    <g transform="translate(118 30)"><rect x="8" y="22" width="16" height="22" rx="5" fill="#E63B5A"/><circle cx="16" cy="14" r="10" fill="#F6CFA6"/>
+      <circle cx="6" cy="14" r="5" fill="#A0522D"/><circle cx="26" cy="14" r="5" fill="#A0522D"/><path d="M6 10 Q16 0 26 10" fill="#A0522D"/>
+      <rect x="9" y="44" width="5" height="10" fill="#3A2A55"/><rect x="18" y="44" width="5" height="10" fill="#3A2A55"/>
+      <g class="a dig"><path d="M22 30 L56 46" stroke="#8A5A33" stroke-width="4" stroke-linecap="round"/><path d="M52 42 L64 54 L58 58 L48 48Z" fill="#C0C8D8"/></g></g>
+    <g fill="#8A5A33"><circle class="a rise" cx="186" cy="80" r="3"/><circle class="a rise" style="animation-delay:-.7s" cx="198" cy="82" r="2.5"/><circle class="a rise" style="animation-delay:-1.3s" cx="176" cy="82" r="2"/></g></svg>`,
+  creek: () => `<svg viewBox="0 0 360 112" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+    <rect width="360" height="112" fill="#1B2A40"/><path d="M0 40 Q60 20 120 36 Q200 14 260 34 Q320 18 360 30 V0 H0Z" fill="#14203A"/>
+    <rect x="0" y="80" width="360" height="32" fill="#2F7BFF"/>
+    <g class="a flow" stroke="#9FC7FF" stroke-width="2" fill="none" opacity=".8"><path d="M0 88 q10 -4 20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0"/><path d="M10 100 q10 -4 20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0"/></g>
+    <rect x="150" y="38" width="64" height="42" fill="#7A4E2D"/><path d="M144 40 L182 18 L220 40Z" fill="#B3203E"/><rect x="172" y="56" width="16" height="24" fill="#3A2418"/>
+    <g class="a spin"><circle cx="100" cy="66" r="34" fill="none" stroke="#8A5A33" stroke-width="5"/><circle cx="100" cy="66" r="6" fill="#5A3720"/>
+      <g stroke="#8A5A33" stroke-width="4"><path d="M100 32 V100"/><path d="M66 66 H134"/><path d="M76 42 L124 90"/><path d="M124 42 L76 90"/></g>
+      <g fill="#C08A55"><rect x="95" y="26" width="10" height="10"/><rect x="95" y="96" width="10" height="10"/><rect x="60" y="61" width="10" height="10"/><rect x="130" y="61" width="10" height="10"/></g></g>
+    <g fill="#D9773B"><polygon points="262,78 270,66 280,70 284,80"/><polygon points="282,80 290,70 300,76 298,82"/></g>
+    <g transform="translate(232 50)"><ellipse cx="12" cy="20" rx="12" ry="14" fill="#8A5A3C"/><ellipse cx="12" cy="24" rx="7" ry="6" fill="#D9B48F"/><path d="M2 8 Q12 0 22 8Z" fill="#F4F4FA"/><rect x="1" y="7" width="22" height="3" fill="#2F58B5"/></g></svg>`,
+  shaft: () => `<svg viewBox="0 0 360 112" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+    <rect width="360" height="112" fill="#241A30"/><rect x="0" y="96" width="360" height="16" fill="#120C24"/>
+    <rect x="76" y="10" width="40" height="102" fill="#120C24"/>
+    <g stroke="#7C88A8" stroke-width="4" fill="none"><path d="M60 100 L86 12 L106 12 L132 100"/><path d="M70 66 H122 M78 40 H114"/></g>
+    <g class="a spin"><circle cx="96" cy="12" r="10" fill="none" stroke="#C0C8D8" stroke-width="3"/><path d="M86 12 H106 M96 2 V22" stroke="#C0C8D8" stroke-width="2"/></g>
+    <g class="a lift"><path d="M96 12 V22" stroke="#C0C8D8" stroke-width="2"/><rect x="82" y="22" width="28" height="24" rx="3" fill="#3A3555" stroke="#AAA4C8" stroke-width="2"/><path d="M90 22 V46 M102 22 V46" stroke="#AAA4C8" stroke-width="1.5"/><circle cx="96" cy="36" r="4" fill="#F5C451"/></g>
+    <g stroke="#7C88A8" stroke-width="2"><path d="M130 100 H360"/><path d="M130 104 H360"/></g>
+    <g class="a roll"><g transform="translate(140 76)"><rect x="0" y="6" width="34" height="16" rx="3" fill="#7A4E2D"/><path d="M2 6 l6 -8 l8 6 l8 -8 l8 10z" fill="#9C96BA"/><circle cx="8" cy="24" r="4" fill="#3A3555"/><circle cx="26" cy="24" r="4" fill="#3A3555"/></g></g>
+    <g transform="translate(300 62)"><circle cx="8" cy="8" r="7" fill="#F2C79B"/><path d="M1 6 Q8 -2 15 6Z" fill="#D9573B"/><rect x="2" y="15" width="12" height="16" rx="3" fill="#3A3555"/>
+      <circle cx="28" cy="10" r="7" fill="#D9A27A"/><path d="M21 8 Q28 0 35 8Z" fill="#2A1A3A"/><rect x="22" y="17" width="12" height="16" rx="3" fill="#3A3555"/></g></svg>`,
+  caves: () => `<svg viewBox="0 0 360 112" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+    <rect width="360" height="112" fill="#160F2C"/><path d="M0 0 H360 V18 Q300 34 240 16 Q180 36 120 18 Q60 34 0 16Z" fill="#0F0A20"/>
+    <path d="M0 96 Q90 86 180 98 T360 92 V112 H0Z" fill="#0F0A20"/>
+    <g class="a pulse"><polygon points="40,96 52,44 64,96" fill="#8F5BFF"/><polygon points="58,96 66,62 74,96" fill="#B48CFF"/></g>
+    <g class="a pulse" style="animation-delay:-.5s"><polygon points="130,98 146,30 162,98" fill="#6FE3FF"/><polygon points="156,98 164,64 172,98" fill="#B3D0FF"/></g>
+    <g class="a pulse" style="animation-delay:-.9s"><polygon points="260,94 274,40 288,94" fill="#FF6FB5"/><polygon points="284,94 292,58 300,94" fill="#CDB0FF"/></g>
+    <g fill="#CDB0FF"><g class="a rise"><circle cx="100" cy="70" r="4"/><path d="M104 70 V56 l6 2" stroke="#CDB0FF" stroke-width="2" fill="none"/></g>
+      <g class="a rise" style="animation-delay:-1s"><circle cx="210" cy="74" r="4"/><path d="M214 74 V60 l6 2" stroke="#CDB0FF" stroke-width="2" fill="none"/></g>
+      <g class="a rise" style="animation-delay:-.4s"><circle cx="320" cy="68" r="4"/><path d="M324 68 V54 l6 2" stroke="#CDB0FF" stroke-width="2" fill="none"/></g></g>
+    <g class="a bobs"><g transform="translate(196 34)"><path d="M14 14 Q-4 -2 -6 14 Q-4 26 12 20Z" fill="#B48CFF"/><path d="M14 14 Q32 -2 34 14 Q32 26 16 20Z" fill="#B48CFF"/><circle cx="14" cy="16" r="8" fill="#EDE3C8"/><circle cx="11" cy="16" r="1.6" fill="#2A1A3A"/><circle cx="17" cy="16" r="1.6" fill="#2A1A3A"/></g></g></svg>`,
+  forge: () => `<svg viewBox="0 0 360 112" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+    <rect width="360" height="112" fill="#2A0F12"/><path d="M0 0 H360 V22 Q280 40 200 20 Q120 38 0 20Z" fill="#1A080A"/>
+    <ellipse cx="60" cy="104" rx="70" ry="18" fill="#B3301E"/><ellipse class="a pulse" cx="60" cy="104" rx="52" ry="12" fill="#FF7A3D"/><ellipse class="a pulse" style="animation-delay:-.6s" cx="56" cy="104" rx="26" ry="6" fill="#FFC966"/>
+    <path d="M90 72 h40 l-6 10 h-28z" fill="#3A3555"/><rect x="102" y="82" width="16" height="16" fill="#3A3555"/>
+    <g class="a hammer"><path d="M80 34 L112 66" stroke="#8A5A33" stroke-width="5" stroke-linecap="round"/><rect x="70" y="24" width="20" height="14" rx="2" fill="#7C88A8" transform="rotate(45 80 31)"/></g>
+    <g fill="#FFC966"><circle class="a rise" cx="112" cy="68" r="2.5"/><circle class="a rise" style="animation-delay:-.6s" cx="120" cy="66" r="2"/><circle class="a rise" style="animation-delay:-1.2s" cx="104" cy="66" r="2"/></g>
+    <rect x="150" y="84" width="210" height="10" rx="5" fill="#3A3555"/><g fill="#7C88A8"><circle cx="160" cy="89" r="4"/><circle cx="350" cy="89" r="4"/></g>
+    <g class="a belt"><g fill="#F5C451" stroke="#C98A12" stroke-width="1.5"><path d="M150 84 l4 -10 h20 l4 10z"/><path d="M210 84 l4 -10 h20 l4 10z"/><path d="M270 84 l4 -10 h20 l4 10z"/><path d="M90 84 l4 -10 h20 l4 10z" opacity="0"/></g></g>
+    <g transform="translate(300 36)"><ellipse cx="16" cy="22" rx="16" ry="14" fill="#FF7A3D"/><circle cx="9" cy="10" r="6" fill="#FF7A3D"/><circle cx="23" cy="10" r="6" fill="#FF7A3D"/><circle cx="9" cy="10" r="3" fill="#fff"/><circle cx="23" cy="10" r="3" fill="#fff"/><circle cx="10" cy="10" r="1.6" fill="#2A1A3A"/><circle cx="24" cy="10" r="1.6" fill="#2A1A3A"/></g></svg>`,
+  sky: () => `<svg viewBox="0 0 360 112" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+    <defs><linearGradient id="skyg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4C7BD9"/><stop offset="1" stop-color="#A6C8FF"/></linearGradient></defs>
+    <rect width="360" height="112" fill="url(#skyg)"/>
+    <g fill="#fff" opacity=".85"><ellipse cx="60" cy="96" rx="50" ry="12"/><ellipse cx="300" cy="100" rx="70" ry="14"/><ellipse cx="190" cy="18" rx="30" ry="7"/></g>
+    <g class="a bobs"><path d="M30 54 h70 l-14 26 l-20 10 l-22 -12z" fill="#6B4A3A"/><path d="M28 50 h74 v6 h-74z" fill="#5EE0A0"/><polygon points="58,50 64,40 70,50" fill="#F5C451"/></g>
+    <g class="a bobs" style="animation-delay:-1.3s"><path d="M250 44 h80 l-16 30 l-24 10 l-24 -14z" fill="#6B4A3A"/><path d="M248 40 h84 v6 h-84z" fill="#5EE0A0"/><polygon points="284,40 292,26 300,40" fill="#F5C451"/><polygon points="304,40 310,32 316,40" fill="#FFE59A"/></g>
+    <g class="a fly"><g transform="translate(70 6)"><ellipse cx="30" cy="16" rx="30" ry="14" fill="#E63B5A"/><path d="M4 16 h52" stroke="#FFB3C0" stroke-width="2"/><path d="M18 28 l4 10 M42 28 l-4 10" stroke="#3A3555" stroke-width="1.5"/><rect x="18" y="38" width="24" height="10" rx="3" fill="#7A4E2D"/><circle cx="30" cy="42" r="3" fill="#C98E6A"/></g></g></svg>`,
+  star: () => `<svg viewBox="0 0 360 112" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+    <rect width="360" height="112" fill="#0B0F2A"/>
+    <g fill="#fff"><circle class="twinkle" cx="30" cy="20" r="1.6"/><circle class="twinkle" style="animation-delay:-.8s" cx="90" cy="40" r="1.2"/><circle class="twinkle" style="animation-delay:-1.4s" cx="150" cy="14" r="1.8"/><circle class="twinkle" cx="230" cy="30" r="1.3"/><circle class="twinkle" style="animation-delay:-.4s" cx="300" cy="12" r="1.6"/><circle class="twinkle" style="animation-delay:-1.9s" cx="340" cy="46" r="1.2"/></g>
+    <g class="a fall"><path d="M330 0 l40 -30" stroke="#FFE59A" stroke-width="3" stroke-linecap="round" opacity=".6"/><circle cx="330" cy="0" r="4" fill="#FFF7D6"/></g>
+    <path d="M0 96 Q90 84 180 96 T360 92 V112 H0Z" fill="#1A1F45"/>
+    <ellipse cx="180" cy="98" rx="70" ry="12" fill="#2A2F60"/><ellipse class="a pulse" cx="180" cy="98" rx="44" ry="7" fill="#FFE59A" opacity=".8"/>
+    <g class="a bobs"><polygon transform="translate(160 40) scale(.4)" points="50,6 61,38 95,38 67,58 78,92 50,72 22,92 33,58 5,38 39,38" fill="#FFE59A"/></g>
+    <g fill="#FFB3F0"><polygon class="a pulse" points="110,90 114,82 118,90 114,98"/><polygon class="a pulse" style="animation-delay:-.7s" points="250,88 254,80 258,88 254,96"/></g></svg>`,
+};
+
+// ================= STORY =================
+const STORY = [
+  { id:'intro', at:1, title:'Chapter 1 · The Dimming Lanterns', lines:[
+    ['ozzy','Pip! There you are. The lanterns of Lanternfall are going dark. The old crystal seams have run dry.'],
+    ['pip','Then I\'ll dig deeper, Grandpa. Way deeper.'],
+    ['ozzy','Ha! That\'s my grandkid. Legend says the Heart of the Mountain sleeps at the very bottom. Its light could warm our town for a thousand years.'],
+    ['ozzy','Tap the crystals to crack them. Each one you break takes you deeper. Hire a crew, and open mines to keep the gold flowing.'],
+    ['pip','Helmet on. Lamp on. Let\'s go!'] ]},
+  { id:'mole', title:'A Furry Friend', lines:[
+    ['mole','Psst! Down here! Mumbles is the name, nugget-sniffing\'s the game.'],
+    ['mole','I leave shiny golden nuggets lying about. Tap one quick before it vanishes, and you might start a GOLD RUSH!'],
+    ['pip','A mole... in a top hat?'],
+    ['mole','A gentleman always dresses for the tunnels. Toodle-oo!'] ]},
+  { id:'d5', at:5, title:'Chapter 2 · A Voice in the Red', lines:[
+    ['pip','The rocks are turning red... and they feel warm.'],
+    ['voice','Whooo... digs... in my mountain...?'],
+    ['pip','G-Grandpa? Did you hear that?'],
+    ['ozzy','Hear what? Just the wind whistling through the tunnels. Keep going, Pip!'] ]},
+  { id:'d10', at:10, title:'Chapter 3 · The Guardian Geode', lines:[
+    ['ozzy','Careful, Pip! That big one is a Guardian Geode. Hard as a dragon\'s tooth.'],
+    ['ozzy','Once you start hitting it, you have 30 seconds to break it before its shell grows back. Tap like the wind!'] ]},
+  { id:'b10', title:'Chapter 3 · Victory', lines:[
+    ['pip','I did it! It shattered into a million sparkles!'],
+    ['ozzy','I can see it from up here: the first lamps of Lanternfall are glowing again. The whole town is cheering your name!'] ]},
+  { id:'d15', at:15, title:'Chapter 4 · The Sleeping Machine', lines:[
+    ['bolt','BEEP. BOOP. SYSTEM REBOOT... Oh! Hello, small human. I am Bolt, Mining Unit 7.'],
+    ['bolt','According to my clock, I have been asleep for three hundred and twelve years. I may need a coffee. I do not drink coffee.'],
+    ['pip','Do you want to come digging with me?'],
+    ['bolt','Calculating... YES. Digging is my favourite thing. It is also my only thing.'],
+    ['bolt','I will zap the crystal for you once every second. Zap zap!'] ]},
+  { id:'d20', at:20, title:'Chapter 5 · Rumble in the Deep', lines:[
+    ['bolt','Warning! Another Guardian Geode detected. This one looks... grumpy.'],
+    ['ozzy','You beat one before, Pip. You can do it again. 30 seconds once you start!'] ]},
+  { id:'b20', title:'Chapter 5 · The Voice Returns', lines:[
+    ['voice','You are strong, little digger... but are you wise?'],
+    ['bolt','My sensors cannot find the source of that voice. That is not normal. I am programmed to be calm. I am calm. Beep.'] ]},
+  { id:'d25', at:25, title:'Chapter 6 · The Crystal Queen', lines:[
+    ['vesper','So. You are the one who breaks my crystals.'],
+    ['vesper','I am Vesper, Queen of the Crystal Deep. For centuries the Heart of the Mountain has slept beneath my halls.'],
+    ['vesper','Long ago, your people took and took, never giving back. The mountain grew weary, and the seams went dark.'],
+    ['pip','We didn\'t know... We only want enough light to keep our town warm.'],
+    ['vesper','Then prove it. Reach my throne at depth 30 and pass the Heart\'s trial.'] ]},
+  { id:'d30', at:30, title:'Chapter 7 · The Heart\'s Trial', lines:[
+    ['vesper','This crystal is a shard of the Heart itself. Break it, and the Heart will judge you.'],
+    ['ozzy','Whatever happens down there, Pip... I\'m proud of you.'],
+    ['pip','Bolt, ready?'], ['bolt','Ready! Zap mode: MAXIMUM.'] ]},
+  { id:'b30', title:'Chapter 7 · The Heart Chooses', lines:[
+    ['vesper','You fought hard, but you never grew greedy. The Heart has chosen you, Pip of Lanternfall.'],
+    ['ozzy','Pip... the whole town is glowing like a summer morning! Even the old bakery lamps are on!'],
+    ['vesper','But the Heart beats deeper still. When you are ready, begin a new expedition. The mountain will remember your strength.'],
+    ['pip','A new expedition? (Open More › Prestige to turn your progress into gems.)'] ]},
+  { id:'prest', title:'Chapter 8 · A New Expedition', lines:[
+    ['ozzy','Back at the top again! The mountain shifts after every journey, so the tunnels look brand new.'],
+    ['vesper','The gems you carry hold your strength. Each one makes you mightier.'],
+    ['mole','And Mumbles has polished his top hat for the occasion. Onwards!'] ]},
+  { id:'d40', at:40, title:'Chapter 9 · Strange Readings', lines:[
+    ['bolt','Pip, my gem sensors are going wild. Readings are off the scale! I feel... a funny buzzing. Is this excitement?'],
+    ['pip','That\'s excitement, Bolt. Welcome to being alive!'] ]},
+  { id:'d50', at:50, title:'Chapter 10 · The Beating Heart', lines:[
+    ['vesper','Few have ever come this deep. Listen, Pip... can you hear it?'],
+    ['pip','Ba-dum... ba-dum... It\'s the Heart. It sounds happy.'],
+    ['vesper','Because you came to share its light, not to steal it. Keep going, friend. There is always deeper.'] ]},
+
+  // ---------- Mine tales (parallel stories) ----------
+  { id:'m_pebble_1', mine:'pebble', lvl:1, reward:15, title:'Pebble Pit · Nell\'s Lucky Marble', lines:[
+    ['nell','Hi! I\'m Nell. Grandpa Ozzy said I could run the Pebble Pit! I\'m nine and three quarters.'],
+    ['nell','I\'m also looking for my lucky marble. It fell down here last summer. It\'s blue with a swirl inside.'],
+    ['pip','We\'ll keep an eye out for it!'] ]},
+  { id:'m_pebble_20', mine:'pebble', lvl:20, reward:15, title:'Pebble Pit · Sir Quackington', lines:[
+    ['nell','Pip! I found a pebble shaped exactly like a duck!'],
+    ['nell','It\'s not my marble, but I\'m keeping him. His name is Sir Quackington and he is very brave.'] ]},
+  { id:'m_pebble_50', mine:'pebble', lvl:50, reward:25, title:'Pebble Pit · The Seed', lines:[
+    ['nell','I FOUND IT! Wait... it\'s not a marble. It\'s a tiny glowing gem with a swirl inside!'],
+    ['vesper','That is a seed crystal, child. Plant it, and the mountain will grow new seams.'],
+    ['nell','My lucky marble was a magic seed all along?! Sir Quackington, we\'re going to be gardeners!'] ]},
+  { id:'m_creek_1', mine:'creek', lvl:1, reward:15, title:'Copper Creek · All Aboard', lines:[
+    ['rusty','Ahoy! Captain Rusty, river otter and master of the Copper Creek water wheel. Mind the splashes.'],
+    ['rusty','Only trouble is the beavers upstream. They keep pinching my planks for their dam!'] ]},
+  { id:'m_creek_20', mine:'creek', lvl:20, reward:15, title:'Copper Creek · The Beaver Problem', lines:[
+    ['rusty','Those beavers built their dam even higher. My wheel barely turns!'],
+    ['pip','Maybe we could just... talk to them?'],
+    ['rusty','Talk? To BEAVERS? ...Fine. But I\'m wearing my best hat.'] ]},
+  { id:'m_creek_50', mine:'creek', lvl:50, reward:25, title:'Copper Creek · Paws Shaken', lines:[
+    ['rusty','Turns out the beavers just wanted a fair share of copper for their new lodge. We shook paws on it.'],
+    ['rusty','Now their dam pushes water straight onto my wheel. Fastest it\'s ever spun! Teamwork, eh?'] ]},
+  { id:'m_shaft_1', mine:'shaft', lvl:1, reward:15, title:'Iron Shaft · Floor Thirteen', lines:[
+    ['twins','Ada here! And Ida here! We built this lift ourselves. It goes down twelve floors.'],
+    ['twins','Well... the buttons say twelve. But sometimes it stops at floor thirteen. There IS no floor thirteen.'] ]},
+  { id:'m_shaft_20', mine:'shaft', lvl:20, reward:15, title:'Iron Shaft · Old Friends', lines:[
+    ['twins','We rode the lift to floor thirteen. It\'s full of old robot parts with the same serial code as Bolt!'],
+    ['bolt','Those parts... I remember them. They are my friends. The other mining units.'],
+    ['bolt','Ada. Ida. Can you... fix them?'] ]},
+  { id:'m_shaft_50', mine:'shaft', lvl:50, reward:25, title:'Iron Shaft · Reunion', lines:[
+    ['twins','We did it! Six little robots, all repaired and polished!'],
+    ['bolt','BEEP BEEP BEEP! My friends are awake! This is the best day of my three-hundred-and-twelve-year life.'] ]},
+  { id:'m_caves_1', mine:'caves', lvl:1, reward:15, title:'Singing Caverns · Listen', lines:[
+    ['lumen','Shh! Listen... the crystals here sing when you mine them. Fascinating!'],
+    ['lumen','I am Professor Lumen. I have spent forty years writing down their songs. Mostly at night. I am a moth.'] ]},
+  { id:'m_caves_20', mine:'caves', lvl:20, reward:15, title:'Singing Caverns · A Message', lines:[
+    ['lumen','Remarkable! The songs are not random. They are a message, repeated over and over.'],
+    ['lumen','It says: "The Heart is lonely. Come and find me."'] ]},
+  { id:'m_caves_50', mine:'caves', lvl:50, reward:25, title:'Singing Caverns · The Last Verse', lines:[
+    ['lumen','I have translated the final verse. The Heart was not hiding from us... it was waiting for someone kind enough to share.'],
+    ['vesper','The professor is wise. Few listen as well as he does.'] ]},
+  { id:'m_forge_1', mine:'forge', lvl:1, reward:15, title:'Lava Forge · Hot Hot Hot', lines:[
+    ['brim','Hot hot HOT! Welcome to the Lava Forge. I\'m Brimstone. I melt rocks for breakfast.'],
+    ['brim','Bring me ore and I\'ll turn it into shiny gold bars. Mind your eyebrows!'] ]},
+  { id:'m_forge_20', mine:'forge', lvl:20, reward:15, title:'Lava Forge · A Secret Order', lines:[
+    ['brim','Psst. Queen Vesper has asked me to forge something very special. A crown... for someone who deserves it.'],
+    ['brim','Don\'t tell anyone. Especially not you. Wait.'] ]},
+  { id:'m_forge_50', mine:'forge', lvl:50, reward:25, title:'Lava Forge · The Crown of Lanternfall', lines:[
+    ['brim','It\'s done! The Crown of Lanternfall, made from every metal in the mountain.'],
+    ['brim','The Queen says it\'s for the miner who never took more than they needed. Ring any bells, Pip?'],
+    ['pip','For me?! (New outfit unlocked in the Shop: Crown of Lanternfall.)'] ]},
+  { id:'m_sky_1', mine:'sky', lvl:1, reward:15, title:'Sky Quarry · Hop Aboard', lines:[
+    ['zeph','Ever mined a floating island? No? Hop aboard the Windwhistle!'],
+    ['zeph','Captain Zephyra. These islands broke off the mountain ages ago. They\'re stuffed with sky-gold.'] ]},
+  { id:'m_sky_20', mine:'sky', lvl:20, reward:15, title:'Sky Quarry · The View', lines:[
+    ['zeph','From up here you can see all of Lanternfall. Every lamp you lit is twinkling, Pip.'],
+    ['pip','It looks like a little galaxy.'] ]},
+  { id:'m_sky_50', mine:'sky', lvl:50, reward:25, title:'Sky Quarry · The Pulse', lines:[
+    ['zeph','Something is glowing under the mountain. A huge, slow pulse of light, like a heartbeat.'],
+    ['zeph','Whatever is down there, Pip... it knows you\'re coming. And I think it\'s smiling.'] ]},
+  { id:'m_star_1', mine:'star', lvl:1, reward:15, title:'Starfall Crater · Fallen Star', lines:[
+    ['astra','Twinkle twinkle... oh! Hello! I\'m Astra. I fell out of the sky and made this crater. Oops.'],
+    ['astra','Every star shard I dig up brings me closer to home. Will you help me?'] ]},
+  { id:'m_star_20', mine:'star', lvl:20, reward:15, title:'Starfall Crater · Ladder of Light', lines:[
+    ['astra','I\'ve found enough shards to build a tiny ladder of light! It only reaches the clouds so far.'] ]},
+  { id:'m_star_50', mine:'star', lvl:50, reward:25, title:'Starfall Crater · Home', lines:[
+    ['astra','The ladder reaches the stars now! I could go home...'],
+    ['astra','But I think I\'ll stay. Lanternfall is the brightest place I know.'] ]},
+];
+
+// ================= GAME DATA =================
+const WORKERS = [
+  { id:'miner',  name:'Miner',         base:15,    rate:0.2 },
+  { id:'cart',   name:'Mine Cart',     base:110,   rate:1.5 },
+  { id:'drill',  name:'Power Drill',   base:1200,  rate:10 },
+  { id:'dyn',    name:'Dynamite Crew', base:13000, rate:60 },
+  { id:'robot',  name:'Robo-Miner',    base:150000,rate:330 },
+  { id:'quarry', name:'Mega Quarry',   base:1.8e6, rate:1900 },
+  { id:'portal', name:'Gem Portal',    base:2.5e7, rate:11000 },
+];
+const MINES = [
+  { id:'pebble', name:'Pebble Pit',      mgr:'nell',  unlock:400,   base:6,      time:2,  desc:'A shovel and a bucket. Simple and steady.' },
+  { id:'creek',  name:'Copper Creek',    mgr:'rusty', unlock:6000,  base:75,     time:5,  desc:'A water wheel sifts copper from the river.' },
+  { id:'shaft',  name:'Iron Shaft',      mgr:'twins', unlock:90000, base:950,    time:10, desc:'Lift cages and rail carts haul iron ore.' },
+  { id:'caves',  name:'Singing Caverns', mgr:'lumen', unlock:1.5e6, base:13000,  time:20, desc:'Crystals that sing when they are mined.' },
+  { id:'forge',  name:'Lava Forge',      mgr:'brim',  unlock:3e7,   base:190000, time:40, desc:'Ore is smelted into gold bars over lava.' },
+  { id:'sky',    name:'Sky Quarry',      mgr:'zeph',  unlock:7e8,   base:3.2e6,  time:75, desc:'An airship mines floating islands.' },
+  { id:'star',   name:'Starfall Crater', mgr:'astra', premium:true, time:30,         desc:'Pays 35% of all your other income every cycle, and grows 15% per level.' },
+];
+const MINE_SPEED = [25, 50, 100];
+const TALE_LVLS = [1, 20, 50];
+const MILESTONES = [10, 25, 50, 100, 150, 200, 300, 400];
+const UPGRADES = [
+  { id:'pick1', icon:'pick',  name:'Iron Pickaxe',     desc:'Taps ×2',                       cost:100,    fx:{tap:2} },
+  { id:'helm',  icon:'pick',  name:'Safety Helmets',   desc:'Miners ×2',                     cost:500,    fx:{w:'miner',m:2} },
+  { id:'eye1',  icon:'eye',   name:'Keen Eye',         desc:'Critical tap chance +5%',       cost:2000,   fx:{crit:0.05} },
+  { id:'rails', icon:'cart',  name:'Greased Rails',    desc:'Mine Carts ×2',                 cost:6000,   fx:{w:'cart',m:2} },
+  { id:'pick2', icon:'pick',  name:'Steel Pickaxe',    desc:'Taps ×3',                       cost:9000,   fx:{tap:3} },
+  { id:'glove', icon:'hand',  name:'Rhythm Gloves',    desc:'Max combo ×3 → ×4',             cost:25000,  fx:{combo:1} },
+  { id:'lamps', icon:'lamp',  name:'Brighter Lamps',   desc:'All mines ×2',                  cost:40000,  fx:{mines:2} },
+  { id:'bits',  icon:'drill', name:'Carbide Bits',     desc:'Power Drills ×2',               cost:70000,  fx:{w:'drill',m:2} },
+  { id:'luck',  icon:'clover',name:'Lucky Charm',      desc:'Rainbow crystals 5% → 12%',     cost:150000, fx:{rainbow:0.07} },
+  { id:'cof',   icon:'cup',   name:'Free Coffee',      desc:'All crew ×1.5',                 cost:300000, fx:{all:1.5} },
+  { id:'rush1', icon:'clock', name:'Long Rush',        desc:'Gold Rush lasts +10s',          cost:600000, fx:{rush:10} },
+  { id:'edge',  icon:'bolt',  name:'Sharp Edges',      desc:'Each tap hits the crystal twice',cost:1.2e6, fx:{dmg:1} },
+  { id:'tnt',   icon:'dyn',   name:'Bigger Bangs',     desc:'Dynamite Crews ×2',             cost:2.5e6,  fx:{w:'dyn',m:2} },
+  { id:'pick3', icon:'gem',   name:'Diamond Pickaxe',  desc:'Taps ×5',                       cost:6e6,    fx:{tap:5} },
+  { id:'echo',  icon:'hand',  name:'Echo Tap',         desc:'Taps also earn 3% of gold/sec', cost:1.5e7,  fx:{echo:0.03} },
+  { id:'chip',  icon:'robot', name:'Overclocked Chips',desc:'Robo-Miners ×2 · Bolt zaps twice as often', cost:4e7, fx:{w:'robot',m:2,boltSpeed:2} },
+  { id:'lift',  icon:'mount', name:'Express Lifts',    desc:'All mines ×3',                  cost:8e7,    fx:{mines:3} },
+  { id:'ai',    icon:'brain', name:'Smart Mining AI',  desc:'All crew ×2',                   cost:1.5e8,  fx:{all:2} },
+  { id:'eye2',  icon:'eye',   name:'Eagle Eye',        desc:'Crit chance +5%, crits ×20',    cost:5e8,    fx:{crit:0.05,critX:20} },
+  { id:'deep',  icon:'mount', name:'Deep Survey',      desc:'Mega Quarries ×2',              cost:2e9,    fx:{w:'quarry',m:2} },
+  { id:'warp',  icon:'portal',name:'Warp Lenses',      desc:'Gem Portals ×2',                cost:3e10,   fx:{w:'portal',m:2} },
+  { id:'gods',  icon:'star',  name:'Midas Touch',      desc:'Everything ×3',                 cost:1e12,   fx:{global:3} },
+];
+const TIERS = [
+  { name:'Amethyst', c:['#8F5BFF','#B48CFF','#6C3BDB','#CDB0FF','#7A47F0'] },
+  { name:'Ruby',     c:['#E63B5A','#FF7A90','#B3203E','#FFB3C0','#C92B49'] },
+  { name:'Emerald',  c:['#22B573','#5EE0A0','#16885A','#A6F2CC','#1C9E65'] },
+  { name:'Sapphire', c:['#2F7BFF','#6FA6FF','#1D57C9','#B3D0FF','#2566E0'] },
+  { name:'Topaz',    c:['#F5A623','#FFC966','#C77F0E','#FFE2A8','#DE9015'] },
+  { name:'Obsidian', c:['#5A5480','#7E78A6','#3A3555','#AAA4C8','#48426A'] },
+];
+const RAINBOW = { name:'RAINBOW', c:['#FF6FB5','#FFD36F','#6FE3FF','#B48CFF','#5EE0A0'] };
+const GOALS = [
+  { id:'t100',  name:'Getting Started',  desc:'Tap 100 times',            stat:'taps',     need:100 },
+  { id:'t1k',   name:'Sore Fingers',     desc:'Tap 1,000 times',          stat:'taps',     need:1000 },
+  { id:'t10k',  name:'Tap Legend',       desc:'Tap 10,000 times',         stat:'taps',     need:10000 },
+  { id:'c10',   name:'Crystal Breaker',  desc:'Break 10 crystals',        stat:'crystals', need:10 },
+  { id:'c100',  name:'Crystal Crusher',  desc:'Break 100 crystals',       stat:'crystals', need:100 },
+  { id:'boss1', name:'Geode Slayer',     desc:'Defeat a Guardian Geode',  stat:'bosses',   need:1 },
+  { id:'boss5', name:'Guardian Breaker', desc:'Defeat 5 Guardian Geodes', stat:'bosses',   need:5 },
+  { id:'mine3', name:'Mine Owner',       desc:'Open 3 mines',             stat:'mines',    need:3 },
+  { id:'mine6', name:'Mining Magnate',   desc:'Open 6 mines',             stat:'mines',    need:6 },
+  { id:'mgr3',  name:'Delegator',        desc:'Hire 3 mine managers',     stat:'managers', need:3 },
+  { id:'d10',   name:'Going Deeper',     desc:'Reach depth 10',           stat:'depth',    need:10 },
+  { id:'d30',   name:'Into the Abyss',   desc:'Reach depth 30',           stat:'depth',    need:30 },
+  { id:'r1',    name:'Taste the Rainbow',desc:'Break a rainbow crystal',  stat:'rainbows', need:1 },
+  { id:'r10',   name:'Rainbow Hunter',   desc:'Break 10 rainbow crystals',stat:'rainbows', need:10 },
+  { id:'g1',    name:'Gold Fever',       desc:'Catch 5 golden nuggets',   stat:'nuggets',  need:5 },
+  { id:'k50',   name:'Lucky Strikes',    desc:'Land 50 critical taps',    stat:'crits',    need:50 },
+  { id:'w50',   name:'Hiring Spree',     desc:'Own 50 crew',              stat:'workers',  need:50 },
+  { id:'w250',  name:'Mining Empire',    desc:'Own 250 crew',             stat:'workers',  need:250 },
+  { id:'m1',    name:'Millionaire',      desc:'Earn 1M gold in total',    stat:'lifetime', need:1e6 },
+  { id:'b1',    name:'Billionaire',      desc:'Earn 1B gold in total',    stat:'lifetime', need:1e9 },
+  { id:'p1',    name:'Born Again',       desc:'Prestige once',            stat:'prestiges',need:1 },
+];
+// Star Shard shop (premium currency – all of it can also be earned for free)
+const SHARD_ITEMS = [
+  { id:'warp1',  icon:'clock',  name:'Time Warp · 1 hour',   desc:'Instantly collect 1 hour of income',                cost:30 },
+  { id:'warp8',  icon:'clock',  name:'Time Warp · 8 hours',  desc:'Instantly collect 8 hours of income',               cost:180 },
+  { id:'rushNow',icon:'bolt',   name:'Gold Rush now',        desc:'Start a Gold Rush (×7 everything) right away',       cost:20 },
+  { id:'magnet', icon:'magnet', name:'Nugget Magnet',        desc:'Golden nuggets every 15s for 15 minutes',            cost:40 },
+  { id:'turbo',  icon:'robot',  name:'Bolt Turbo',           desc:'Permanent: Bolt zaps 3× faster and hits 3× harder', cost:250, perm:true },
+  { id:'gloves', icon:'hand',   name:'Auto-Tap Gloves',      desc:'Permanent: Pip taps by himself 3 times a second',   cost:400, perm:true },
+  { id:'starMine',icon:'star',  name:'Starfall Crater',      desc:'Permanent: unlock the premium mine and meet Astra',  cost:600, perm:true },
+];
+const IAP = {
+  supporter:{ name:'Supporter Pack', price:'£4.99' },
+  s1:{ name:'Pouch of Star Shards', price:'£0.99', shards:120 },
+  s2:{ name:'Chest of Star Shards', price:'£4.99', shards:700 },
+  s3:{ name:'Vault of Star Shards', price:'£9.99', shards:1600 },
+};
+const GROWTH = 1.15, GOAL_BONUS = 0.05, GEM_BONUS = 0.10, DEPTH_BONUS = 0.02, OFFLINE_HOURS = 8;
+const PRESTIGE_BASE = 1e6, BOSS_TIME = 30, GIFT_EVERY = 4*3600*1000;
+
+// ================= STATE =================
+const freshRun = () => ({ gold:0, runGold:0, owned:{}, ups:{}, depth:1, hits:0, rainbow:false, rushUntil:0, mines:{} });
+let S = Object.assign(freshRun(), { lifetime:0, gems:0, goals:{}, seen:{}, newStory:false, shards:20,
+  supporter:false, grantedTx:{}, perks:{}, outfit:'basic', outfits:{basic:true}, starOwned:false, giftAt:0, boostUntil:0, magnetUntil:0,
+  stats:{taps:0,crystals:0,rainbows:0,nuggets:0,crits:0,prestiges:0,maxDepth:1,bosses:0}, sound:true, last:Date.now() });
+let tab = 'workers', moreTab = 'prestige', buyMode = 1, combo = 0, lastTap = 0, nuggetAt = Date.now() + 25000, nuggetEl = null, listSig = '';
+let bossEnd = 0, boltT = 0, gloveT = 0, sceneKey = '', laneKey = '', pendingNugget = false;
+
+function save(){ S.last = Date.now(); const j = JSON.stringify(S); try{ localStorage.setItem('gemCavernV3', j); }catch(e){} if(window.Native) Native.saveSet(j); }
+function load(json){ try{ const d = JSON.parse(json); if(d){ const st = Object.assign({}, S.stats, d.stats); S = Object.assign(S, d); S.stats = st; S.seen = S.seen||{}; S.mines = S.mines||{}; S.perks = S.perks||{}; S.outfits = Object.assign({basic:true}, S.outfits); S.grantedTx = S.grantedTx || {}; } }catch(e){} }
+
+// ================= MATH =================
+const owned = id => S.owned[id] || 0;
+const has = id => !!S.ups[id];
+const sumFx = (k, start, op) => UPGRADES.reduce((a,u)=> has(u.id) && u.fx[k] !== undefined ? op(a,u.fx[k]) : a, start);
+const mul = (a,b)=>a*b, add = (a,b)=>a+b;
+const totalWorkers = () => WORKERS.reduce((a,w)=>a+owned(w.id),0);
+const goalCount = () => Object.keys(S.goals).length;
+const rushOn = () => Date.now() < S.rushUntil;
+const boostOn = () => Date.now() < S.boostUntil;
+const isBoss = () => S.depth % 10 === 0;
+const hasBolt = () => !!S.seen.d15;
+const globalMult = () => (1 + S.gems*GEM_BONUS) * (1 + goalCount()*GOAL_BONUS) * (1 + (S.depth-1)*DEPTH_BONUS)
+  * sumFx('global',1,mul) * (rushOn()?7:1) * (S.supporter?2:1) * (boostOn()?2:1);
+function milestoneMult(w){ let m = 1; for(const t of MILESTONES) if(owned(w.id) >= t) m *= 2; return m; }
+const nextMilestone = w => MILESTONES.find(t => owned(w.id) < t);
+function workerMult(w){ let m = milestoneMult(w) * sumFx('all',1,mul); for(const u of UPGRADES) if(has(u.id) && u.fx.w === w.id) m *= u.fx.m; return m; }
+const workerEach = w => w.rate * workerMult(w) * globalMult();
+const crewRate = () => WORKERS.reduce((a,w)=>a + owned(w.id)*workerEach(w), 0);
+// mines
+const mst = id => S.mines[id] || (S.mines[id] = { lvl:0, mgr:false, t:0, run:false });
+const mlvl = id => (S.mines[id] && S.mines[id].lvl) || 0;
+const mineSpeed = l => MINE_SPEED.reduce((s,t)=> l >= t ? s*2 : s, 1);
+const mineTime = m => m.time / mineSpeed(mlvl(m.id));
+const nextSpeed = m => MINE_SPEED.find(t => mlvl(m.id) < t);
+function minePayout(m){
+  const l = mlvl(m.id); if(!l) return 0;
+  if(m.premium) return Math.max(50, otherRate()*0.35*m.time) * (1 + 0.15*(l-1));
+  return m.base * l * (l >= 200 ? 3 : 1) * sumFx('mines',1,mul) * globalMult();
+}
+const mineRate = m => { const st = S.mines[m.id]; return st && st.lvl && st.mgr ? minePayout(m)/mineTime(m) : 0; };
+const otherRate = () => crewRate() + MINES.filter(m=>!m.premium).reduce((a,m)=>a + mineRate(m), 0);
+const perSec = () => otherRate() + mineRate(MINES[6]);
+function mineLevelCost(m){
+  const l = mlvl(m.id);
+  if(m.premium) return Math.ceil(Math.max(800, otherRate()*25) * Math.pow(1.11, l));
+  return l === 0 ? m.unlock : Math.ceil(m.unlock * 0.5 * Math.pow(1.12, l));
+}
+const mgrCost = m => m.unlock * 8;
+const managers = () => MINES.filter(m=>!m.premium && S.mines[m.id] && S.mines[m.id].mgr).length;
+const openMines = () => MINES.filter(m=>mlvl(m.id)>0).length;
+// tapping
+const comboMax = () => 3 + sumFx('combo',0,add);
+const comboMult = () => 1 + (Math.min(combo,40)/40) * (comboMax()-1);
+const critChance = () => 0.03 + sumFx('crit',0,add);
+const critX = () => sumFx('critX',10,(a,b)=>Math.max(a,b));
+const rainbowChance = () => 0.05 + sumFx('rainbow',0,add);
+const rushLen = () => 15 + sumFx('rush',0,add);
+const tapBase = () => sumFx('tap',1,mul) * globalMult() + perSec()*sumFx('echo',0,add);
+const tapValue = () => tapBase() * comboMult();
+const crystalHP = () => { const h = Math.min(8 + Math.floor(S.depth*1.6), 70); return isBoss() ? Math.min(h*3, 180) : h; };
+const tierOf = d => TIERS[Math.floor((d-1)/5) % TIERS.length];
+const tier = () => S.rainbow ? RAINBOW : tierOf(S.depth);
+const breakReward = () => Math.max(perSec()*15 + tapBase()*25, 25*S.depth) * (S.rainbow?10:1) * (isBoss()?8:1);
+const gemsTotalFor = life => Math.floor(Math.sqrt(life / PRESTIGE_BASE));
+const pendingGems = () => Math.max(0, gemsTotalFor(S.lifetime) - S.gems);
+function bulk(w){
+  const c0 = w.base * Math.pow(GROWTH, owned(w.id));
+  let n = buyMode === 'max' ? Math.floor(Math.log(S.gold*(GROWTH-1)/c0 + 1)/Math.log(GROWTH)) : buyMode;
+  if(n < 1) n = 1;
+  return { n, cost: Math.ceil(c0 * (Math.pow(GROWTH,n)-1)/(GROWTH-1)) };
+}
+function fmt(n){
+  if(!isFinite(n)) return '∞';
+  if(n < 1000) return n < 10 && n % 1 ? n.toFixed(1) : Math.floor(n).toLocaleString();
+  const u = ['K','M','B','T','Qa','Qi','Sx','Sp','Oc','No','Dc'];
+  let i = -1; while(n >= 1000 && i < u.length-1){ n /= 1000; i++; }
+  return n.toFixed(n < 10 ? 2 : n < 100 ? 1 : 0) + u[i];
+}
+const fmtT = s => s >= 3600 ? Math.floor(s/3600)+'h '+Math.floor(s%3600/60)+'m' : s >= 60 ? Math.floor(s/60)+'m '+Math.floor(s%60)+'s' : (s<10? s.toFixed(1) : Math.floor(s))+'s';
+function earn(x){ S.gold += x; S.runGold += x; S.lifetime += x; }
+function giveShards(n, why){ S.shards += n; toast(`${ico(P.shard,'#FFB3F0',16)} +${n} Star Shards · ${why}`); }
+
+// ================= SOUND =================
+let actx = null;
+function beep(f, d = 0.06, type = 'square', vol = 0.04){
+  if(!S.sound) return;
+  try{
+    actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+    const o = actx.createOscillator(), g = actx.createGain();
+    o.type = type; o.frequency.value = f; g.gain.value = vol;
+    g.gain.exponentialRampToValueAtTime(0.0001, actx.currentTime + d);
+    o.connect(g); g.connect(actx.destination); o.start(); o.stop(actx.currentTime + d);
+  }catch(e){}
+}
+const chord = fs => fs.forEach((f,i)=>setTimeout(()=>beep(f,0.12,'triangle',0.06), i*70));
+
+// ================= FX =================
+const $ = id => document.getElementById(id);
+const stage = $('stage');
+function floatText(txt, x, y, cls='', parent=stage){
+  const f = document.createElement('div'); f.className = 'float ' + cls; f.textContent = txt;
+  f.style.left = x + 'px'; f.style.top = y + 'px'; parent.appendChild(f); setTimeout(()=>f.remove(), 900);
+}
+function shards(x, y, colors, n = 14){
+  for(let i=0;i<n;i++){
+    const s = document.createElement('div'); s.className = 'shard'; s.style.background = colors[i % colors.length];
+    s.style.left = x+'px'; s.style.top = y+'px'; stage.appendChild(s);
+    const a = Math.random()*Math.PI*2, d = 60 + Math.random()*110;
+    s.animate([{transform:'translate(0,0) rotate(0)',opacity:1},{transform:`translate(${Math.cos(a)*d}px,${Math.sin(a)*d}px) rotate(${Math.random()*720}deg)`,opacity:0}],{duration:600+Math.random()*300,easing:'cubic-bezier(.2,.8,.4,1)'});
+    setTimeout(()=>s.remove(), 950);
+  }
+}
+function toast(html){ const box = $('toasts'); while(box.children.length >= 3) box.firstChild.remove(); const t = document.createElement('div'); t.className='toast'; t.innerHTML = html; $('toasts').appendChild(t); setTimeout(()=>t.remove(), 3000); }
+function vibrate(ms){ if(window.Native && Native.haptic(Array.isArray(ms) || ms > 30 ? 'heavy' : ms > 15 ? 'medium' : 'light')) return; try{ navigator.vibrate && navigator.vibrate(ms); }catch(e){} }
+function crystalCenter(){ const r = stage.getBoundingClientRect(), b = crystalBtn.getBoundingClientRect(); return { x:b.left-r.left+b.width/2, y:b.top-r.top+b.height/2 }; }
+
+// ================= LIVING MINE (canvas scene) =================
+const cv = $('world'), cx = cv.getContext('2d');
+const WD = { w:390, h:310, dpr:1, bg:null, bgKey:'', t:0, miners:[], carts:[], robots:[], dyn:[], parts:[], blasts:[], tnt:null,
+  shake:0, sig:'', blastT:4, plunge:0, mole:null, wheelA:0, portalT:0, lastBoom:0, cartTier:-1, nDrill:0 };
+function rng(seed){ return () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+function hexA(hex, a){ const n = parseInt(hex.slice(1), 16); return `rgba(${n>>16&255},${n>>8&255},${n&255},${a})`; }
+const LAY = () => { const w = WD.w, h = WD.h, LW = Math.max(78, w*0.21); return { w, h, LW, floor:h-22, rail:h-9, lv:[h-22, h*0.64, h*0.38] }; };
+function worldResize(){
+  const r = stage.getBoundingClientRect(); if(!r.width) return;
+  WD.dpr = Math.min(2, window.devicePixelRatio || 1); WD.w = r.width; WD.h = r.height;
+  cv.width = Math.round(r.width*WD.dpr); cv.height = Math.round(r.height*WD.dpr);
+  WD.bgKey = ''; WD.sig = '';
+}
+window.addEventListener('resize', worldResize);
+
+// ---------- static background (re-rendered when layer or size changes) ----------
+function blob(g, x, y, r, R){ g.beginPath(); g.ellipse(x, y, r, r*(0.5+R()*0.5), R()*3, 0, Math.PI*2); g.fill(); }
+function renderBG(){
+  const { w, h, LW, floor, rail, lv } = LAY(), t = tierOf(S.depth), c = t.c, boss = isBoss();
+  const key = w + 'x' + h + t.name + boss; if(key === WD.bgKey && WD.bg) return; WD.bgKey = key;
+  const b = WD.bg || (WD.bg = document.createElement('canvas')); b.width = cv.width; b.height = cv.height;
+  const g = b.getContext('2d'); g.setTransform(WD.dpr,0,0,WD.dpr,0,0);
+  const R = rng(Math.floor((S.depth-1)/5)*97 + 11);
+  let gr = g.createLinearGradient(0,0,0,h); gr.addColorStop(0,'#1D1338'); gr.addColorStop(1,'#130C27'); g.fillStyle = gr; g.fillRect(0,0,w,h);
+  for(let i=0;i<90;i++){ g.fillStyle = R() < .5 ? `rgba(70,52,120,${.18+R()*.3})` : `rgba(14,9,30,${.3+R()*.4})`; blob(g, R()*w, R()*h, 6+R()*28, R); }
+  // glow behind crystal
+  gr = g.createRadialGradient(w/2, h*0.32, 10, w/2, h*0.32, w*0.55); gr.addColorStop(0, hexA(boss ? '#FF5D73' : c[0], .38)); gr.addColorStop(1, 'rgba(0,0,0,0)');
+  g.fillStyle = gr; g.fillRect(0,0,w,h);
+  // side work zones (rock faces, a bit lighter)
+  for(const side of [0,1]){
+    g.save(); if(side){ g.translate(w,0); g.scale(-1,1); }
+    g.fillStyle = '#231842'; g.fillRect(0,0,LW,h);
+    for(let i=0;i<30;i++){ g.fillStyle = `rgba(${R()<.5?'90,70,150':'20,12,40'},${.25+R()*.3})`; blob(g, R()*LW, R()*h, 5+R()*16, R); }
+    // jagged wall face
+    g.fillStyle = '#2E2156'; g.beginPath(); g.moveTo(0,0);
+    for(let y=0;y<=h;y+=14) g.lineTo(10 + R()*10, y); g.lineTo(0,h); g.closePath(); g.fill();
+    // ore veins
+    g.strokeStyle = hexA(c[1], .75); g.lineWidth = 2.2; g.shadowColor = c[1]; g.shadowBlur = 8;
+    for(let k=0;k<4;k++){ let x = 4+R()*14, y = 10+R()*(h-40); g.beginPath(); g.moveTo(x,y); for(let s=0;s<5;s++){ x += 2+R()*8; y += (R()-.4)*14; g.lineTo(x,y); } g.stroke(); }
+    g.shadowBlur = 0;
+    for(let k=0;k<5;k++){ const x = 6+R()*16, y = 14+R()*(h-50); g.fillStyle = c[k%2?3:0]; g.beginPath(); g.moveTo(x,y-5); g.lineTo(x+4,y); g.lineTo(x,y+5); g.lineTo(x-4,y); g.fill(); }
+    // scaffolding platforms + struts
+    for(const y of [lv[1], lv[2]]){
+      g.fillStyle = '#5A3720'; g.beginPath(); g.moveTo(LW-26, y+6); g.lineTo(LW-2, y+30); g.lineTo(LW-2, y+24); g.lineTo(LW-20, y+6); g.fill();
+      g.fillStyle = '#8A5A33'; g.fillRect(0, y, LW+2, 6); g.fillStyle = '#A8723F'; g.fillRect(0, y, LW+2, 2);
+      g.fillStyle = 'rgba(0,0,0,.35)'; for(let x=10;x<LW;x+=14) g.fillRect(x, y+1, 1.5, 5);
+    }
+    // ladders
+    g.strokeStyle = '#A8723F'; g.lineWidth = 2;
+    const lx = LW - 40;
+    for(const [y1,y2] of [[lv[1], floor],[lv[2], lv[1]]]){ g.beginPath(); g.moveTo(lx, y1); g.lineTo(lx, y2); g.moveTo(lx+10, y1); g.lineTo(lx+10, y2); g.stroke(); for(let y=y1+6;y<y2;y+=7){ g.beginPath(); g.moveTo(lx,y); g.lineTo(lx+10,y); g.stroke(); } }
+    // ore boulders on each level
+    for(const y of lv){
+      const bx = LW-12; g.fillStyle = '#4A3C70'; g.beginPath(); g.ellipse(bx, y-9, 13, 10, 0, Math.PI, 0); g.lineTo(bx+13, y); g.lineTo(bx-13, y); g.fill();
+      g.fillStyle = c[0]; g.beginPath(); g.moveTo(bx-4,y-4); g.lineTo(bx-1,y-16); g.lineTo(bx+2,y-4); g.fill();
+      g.fillStyle = c[3]; g.beginPath(); g.moveTo(bx+2,y-4); g.lineTo(bx+6,y-12); g.lineTo(bx+8,y-4); g.fill();
+    }
+    // timber post
+    g.fillStyle = '#6B4428'; g.fillRect(LW, 0, 8, h); g.fillStyle = '#8A5A33'; g.fillRect(LW+1, 0, 3, h);
+    g.restore();
+  }
+  // top crossbeam + monorail
+  g.fillStyle = '#6B4428'; g.fillRect(0, 0, w, 7); g.fillStyle = '#8A5A33'; g.fillRect(0, 1, w, 2);
+  g.strokeStyle = '#7C88A8'; g.lineWidth = 3; g.beginPath(); g.moveTo(0, 12); g.lineTo(w, 12); g.stroke();
+  g.strokeStyle = '#4A4466'; g.lineWidth = 1.5; for(let x=20;x<w;x+=40){ g.beginPath(); g.moveTo(x, 6); g.lineTo(x, 12); g.stroke(); }
+  // floor + rails
+  g.fillStyle = '#0F0A20'; g.fillRect(0, floor, w, h-floor);
+  g.fillStyle = '#1C1438'; for(let i=0;i<20;i++) blob(g, R()*w, floor+4+R()*10, 4+R()*8, R);
+  g.fillStyle = '#5A3720'; for(let x=4;x<w;x+=13) g.fillRect(x, rail-2, 7, 6);
+  g.strokeStyle = '#AAA4C8'; g.lineWidth = 2; g.beginPath(); g.moveTo(0, rail-2); g.lineTo(w, rail-2); g.stroke();
+  if(boss){ gr = g.createRadialGradient(w/2,h/2,h*0.3,w/2,h/2,h); gr.addColorStop(0,'rgba(0,0,0,0)'); gr.addColorStop(1,'rgba(120,10,30,.45)'); g.fillStyle = gr; g.fillRect(0,0,w,h); }
+}
+
+// ---------- entity sync: what you own is what you see ----------
+const vis = (n, cap) => n <= 0 ? 0 : Math.min(cap, n <= 4 ? n : 4 + Math.floor(Math.log2(n/4)*2.5));
+function makeSlots(){
+  const { w, LW, lv } = LAY(), s = [];
+  for(const y of lv){
+    s.push({ x:24, y, dir:-1 }, { x:w-24, y, dir:1 });
+    s.push({ x:LW-34, y, dir:1 }, { x:w-LW+34, y, dir:-1 });
+  }
+  return s;
+}
+const NAMES = { miner:'Miner', drill:'Driller', cart:'Mine Cart', dyn:'Blaster', robot:'Robo-Miner' };
+function announce(txt, x, y){ floatText(txt, x, y, 'mine'); }
+function worldSync(){
+  const sig = ['miner','drill','cart','dyn','robot','quarry','portal'].map(owned).join(',') + WD.w + 'x' + WD.h;
+  if(sig === WD.sig) return; const first = !WD.sig; WD.sig = sig;
+  const { w, h, lv, rail, LW } = LAY(), slots = makeSlots();
+  // miners / drillers
+  const nM = vis(owned('miner'), 12), nD = vis(owned('drill'), 12), total = Math.min(12, Math.max(nM, nD)), nDr = Math.min(nD, total);
+  for(let i=0;i<total;i++){
+    const s = slots[i], tool = i < nDr ? 'drill' : 'pick'; let e = WD.miners[i];
+    if(!e){ e = WD.miners[i] = { ph:Math.random(), born: first ? -9 : WD.t, tool, lp:0, dust:0 }; if(!first) announce('+1 ' + (tool==='drill'?'Driller':'Miner'), s.x, s.y - 50); }
+    else if(e.tool !== tool && !first){ e.born = WD.t; announce('Drill equipped!', s.x, s.y - 50); }
+    Object.assign(e, { x:s.x, y:s.y, dir:s.dir, tool });
+  }
+  WD.miners.length = total;
+  // carts
+  const nC = vis(owned('cart'), 5), oc = owned('cart'), tierC = oc >= 50 ? 3 : oc >= 25 ? 2 : oc >= 10 ? 1 : 0;
+  if(!first && WD.cartTier >= 0 && tierC > WD.cartTier) toast(['','Iron carts! Bigger loads','Steel carts! Even bigger','Golden carts! Massive hauls'][tierC]);
+  WD.cartTier = tierC;
+  while(WD.carts.length < nC){ WD.carts.push({ x: first ? (WD.carts.length/nC)*(w+120) - 60 : -70, wa:0 }); if(!first) announce('+1 Cart', 40, rail - 30); }
+  WD.carts.length = nC;
+  // robots on the ceiling rail
+  const nR = vis(owned('robot'), 4);
+  while(WD.robots.length < nR){ WD.robots.push({ x: first ? Math.random()*w : -20, v:(40+Math.random()*30)*(Math.random()<.5?-1:1), fire:0 }); if(!first) announce('+1 Robo-Miner', w/2, 40); }
+  WD.robots.length = nR;
+  // dynamite crew
+  const nY = vis(owned('dyn'), 3);
+  if(!first && nY > WD.dyn.length) announce('+1 Blaster', w-LW-50, lv[0]-50);
+  WD.dyn = Array.from({length:nY}, (_,i)=>({ i }));
+}
+
+// ---------- drawing helpers ----------
+function rr(x, y, w, h, r, fill){ cx.fillStyle = fill; cx.beginPath(); cx.roundRect ? cx.roundRect(x,y,w,h,r) : cx.rect(x,y,w,h); cx.fill(); }
+function circ(x, y, r, fill){ cx.fillStyle = fill; cx.beginPath(); cx.arc(x, y, r, 0, Math.PI*2); cx.fill(); }
+function part(x, y, color, n, spd = 60, size = 2.5, g = 260, life = .7){
+  for(let i=0;i<n;i++){ const a = Math.random()*Math.PI*2, v = spd*(.4+Math.random()); WD.parts.push({ x, y, vx:Math.cos(a)*v, vy:Math.sin(a)*v - spd*.4, c:color, s:size*(.6+Math.random()*.8), g, life, l:life }); }
+  if(WD.parts.length > 400) WD.parts.splice(0, WD.parts.length - 400);
+}
+function pickColor(){ return has('pick3') ? '#6FE3FF' : has('pick2') ? '#8FB3D9' : has('pick1') ? '#C0C8D8' : '#8C7BB5'; }
+
+function drawWorker(e, sp){
+  const c = tier().c; let a = 1, oy = 0;
+  const k = (WD.t - e.born) / .5; if(k < 1){ a = Math.max(0,k); oy = (1-k) * -20; }
+  cx.save(); cx.globalAlpha = a; cx.translate(e.x, e.y + oy); cx.scale(e.dir*1.3, 1.3);
+  const drill = e.tool === 'drill', vib = drill ? (Math.random()-.5)*1.4 : 0;
+  // helmet light cone (Safety Helmets upgrade)
+  if(has('helm')){ cx.fillStyle = 'rgba(255,240,170,.13)'; cx.beginPath(); cx.moveTo(4,-31); cx.lineTo(34,-40); cx.lineTo(34,-14); cx.fill(); }
+  rr(-5,-9,4,9,1,'#3A2A55'); rr(1,-9,4,9,1,'#3A2A55');
+  rr(-7,-22,14,14,4, drill ? '#F5A623' : '#3E6FD8');
+  if(drill){ cx.fillStyle = '#C77F0E'; cx.fillRect(-7,-17,14,2); }
+  circ(0,-28,5.5,'#F2C79B');
+  cx.fillStyle = drill ? '#FFC93C' : '#FF9F43'; cx.beginPath(); cx.arc(0,-29,6.5,Math.PI,0); cx.fill(); cx.fillRect(-7,-30,14,2);
+  circ(4.5,-32,1.8,'#FFF3B0'); circ(2.8,-27.5,.9,'#2A1A3A');
+  if(drill){
+    // hand-held rock drill pointing into the rock, shaking
+    cx.translate(vib, 0);
+    cx.strokeStyle = '#F2C79B'; cx.lineWidth = 3; cx.beginPath(); cx.moveTo(2,-18); cx.lineTo(9,-16); cx.stroke();
+    rr(7,-21,12,8,2,'#F5A623'); rr(5,-23,3,12,1,'#3A3555');
+    cx.strokeStyle = has('bits') ? '#FF8A5B' : '#C0C8D8'; cx.lineWidth = 2.5; cx.beginPath(); cx.moveTo(19,-17); cx.lineTo(29,-17); cx.stroke();
+    e.dust -= 1/60; if(e.dust <= 0){ e.dust = .07/sp; part(e.x + e.dir*38, e.y-22, Math.random()<.5 ? '#6E6890' : c[1], 1, 40, 2, 120, .5); }
+  } else {
+    const p = (WD.t*1.5*sp + e.ph) % 1;
+    const u = p/.7, ang = p < .7 ? .35 - 2.2*u*u*(3-2*u) : -1.85 + 2.2*((p-.7)/.3);
+    if(p < e.lp){ part(e.x + e.dir*26, e.y-18, Math.random()<.5 ? c[0] : '#8C7BB5', 4, 70, 2.5); }
+    e.lp = p;
+    const ca = Math.cos(ang), sa = Math.sin(ang), hx = 2 + ca*7, hy = -19 + sa*7;
+    cx.strokeStyle = '#F2C79B'; cx.lineWidth = 3; cx.lineCap = 'round'; cx.beginPath(); cx.moveTo(2,-19); cx.lineTo(hx,hy); cx.stroke();
+    const tx = 2 + ca*17, ty = -19 + sa*17;
+    cx.strokeStyle = '#8A5A33'; cx.lineWidth = 2.5; cx.beginPath(); cx.moveTo(2 - ca*2, -19 - sa*2); cx.lineTo(tx, ty); cx.stroke();
+    cx.strokeStyle = pickColor(); cx.lineWidth = 3; cx.beginPath(); cx.moveTo(tx - sa*6, ty + ca*6); cx.quadraticCurveTo(tx + ca*2, ty + sa*2, tx + sa*6, ty - ca*6); cx.stroke();
+    if(has('pick3')){ cx.shadowColor = '#6FE3FF'; cx.shadowBlur = 8; cx.stroke(); cx.shadowBlur = 0; }
+  }
+  cx.restore();
+}
+
+function drawCart(cart, tierC, sp, dt){
+  const { rail } = LAY(), c = tier().c, cw = 28 + tierC*8, ch = 11 + tierC*3;
+  const v = (40 + Math.log2(owned('cart')+1)*12) * (has('rails') ? 1.3 : 1) * sp;
+  cart.x += v*dt; cart.wa += v*dt/5; if(cart.x > WD.w + 70) cart.x = -70;
+  const x = cart.x, y = rail - 6;
+  const body = ['#7A4E2D','#6E7891','#9AA6C4','#F5C451'][tierC], dark = ['#5A3720','#4A5270','#6E7891','#C98A12'][tierC];
+  // ore heap
+  for(let i=0;i<3+tierC;i++){ circ(x - cw/2 + 6 + i*(cw-12)/(2+tierC), y - ch + 1, 4 + tierC*.8, i%2 ? c[0] : (tierC === 3 ? '#FFE59A' : '#8C7BB5')); }
+  if(tierC === 3){ cx.shadowColor = '#FFE59A'; cx.shadowBlur = 10; }
+  cx.fillStyle = body; cx.beginPath(); cx.moveTo(x-cw/2, y-ch); cx.lineTo(x+cw/2, y-ch); cx.lineTo(x+cw/2-4, y); cx.lineTo(x-cw/2+4, y); cx.fill();
+  cx.shadowBlur = 0; cx.fillStyle = dark; cx.fillRect(x-cw/2, y-ch, cw, 2.5);
+  for(const wx of [x-cw/2+7, x+cw/2-7]){
+    circ(wx, y+1, 4, '#2E2A45'); cx.strokeStyle = '#AAA4C8'; cx.lineWidth = 1.2; cx.beginPath();
+    cx.moveTo(wx + Math.cos(cart.wa)*3, y+1 + Math.sin(cart.wa)*3); cx.lineTo(wx - Math.cos(cart.wa)*3, y+1 - Math.sin(cart.wa)*3); cx.stroke();
+  }
+  if(has('rails') && Math.random() < .04) part(x - cw/2 + 7, y + 4, '#FFC966', 2, 40, 1.6, 200, .35);
+}
+
+function drawRobot(r, sp, dt){
+  const { w, LW, lv } = LAY(), fast = has('chip');
+  r.x += r.v * dt * sp * (fast ? 1.4 : 1); if(r.x < 10){ r.x = 10; r.v = Math.abs(r.v); } if(r.x > w-10){ r.x = w-10; r.v = -Math.abs(r.v); }
+  const overWall = r.x < LW || r.x > w - LW;
+  const x = r.x, y = 14;
+  cx.strokeStyle = '#7C88A8'; cx.lineWidth = 2; cx.beginPath(); cx.moveTo(x, 10); cx.lineTo(x, y+4); cx.stroke();
+  rr(x-9, y+4, 18, 14, 4, '#B3BDD6'); rr(x-6, y+7, 12, 6, 2, '#15213A');
+  const eye = fast ? '#FF5D73' : '#6FE3FF'; circ(x-2.5, y+10, 1.4, eye); circ(x+2.5, y+10, 1.4, eye);
+  circ(x, y+3, 1.6, Math.sin(WD.t*10) > 0 ? '#FF8A5B' : '#5A3720');
+  if(overWall){
+    const ty = lv[2] - 8;
+    cx.strokeStyle = hexA(eye, .85); cx.lineWidth = 2 + Math.random(); cx.shadowColor = eye; cx.shadowBlur = 10;
+    cx.beginPath(); cx.moveTo(x, y+18); cx.lineTo(x + (Math.random()-.5)*3, ty); cx.stroke(); cx.shadowBlur = 0;
+    if(Math.random() < .5) part(x, ty, Math.random()<.5 ? eye : '#FFF7D6', 1, 60, 2, 150, .4);
+  }
+}
+
+function drawDyn(sp, dt){
+  const { w, LW, lv } = LAY(), n = WD.dyn.length; if(!n) return;
+  const floor = lv[0], px = w - LW - 22;
+  // countdown to next blast
+  const interval = Math.max(2.4, 9 - Math.log2(owned('dyn')+1)*1.2) / sp;
+  WD.blastT -= dt;
+  if(!WD.tnt && WD.blastT < 1.6){
+    const left = Math.random() < .5, y = 34 + Math.random()*(floor - 90);
+    WD.tnt = { x: left ? 18 : w - 18, y };
+  }
+  if(WD.blastT <= 0){
+    WD.blastT = interval; WD.plunge = .35;
+    if(WD.tnt){ const big = has('tnt'); WD.blasts.push({ x:WD.tnt.x, y:WD.tnt.y, t:0, big });
+      WD.shake = big ? 9 : 6; part(WD.tnt.x, WD.tnt.y, '#6E6890', big ? 26 : 16, 140, 3.2); part(WD.tnt.x, WD.tnt.y, tier().c[1], 10, 120, 3); part(WD.tnt.x, WD.tnt.y, '#F5C451', 6, 100, 2.6);
+      const now = performance.now(); if(now - WD.lastBoom > 1500 && !dlgOpen){ WD.lastBoom = now; beep(70, .3, 'sawtooth', .05); beep(45, .4, 'square', .03); }
+      floatText('BOOM!', WD.tnt.x < w/2 ? 60 : w - 60, WD.tnt.y - 10, 'crit'); WD.tnt = null; }
+  }
+  // TNT bundle with fizzing fuse on the wall
+  if(WD.tnt){ const { x, y } = WD.tnt; for(let i=-1;i<=1;i++) rr(x - 2 + i*4, y - 7, 3.5, 14, 1, '#E63B5A');
+    cx.strokeStyle = '#F5C451'; cx.lineWidth = 1; cx.beginPath(); cx.moveTo(x, y-7); cx.quadraticCurveTo(x+5, y-14, x+2, y-18); cx.stroke();
+    if(Math.random() < .8) circ(x+2, y-18, 1.5 + Math.random()*2, Math.random()<.5 ? '#FFC966' : '#FF8A5B'); }
+  // plunger box
+  WD.plunge = Math.max(0, WD.plunge - dt);
+  const down = WD.plunge > 0 ? 5 : 0;
+  rr(px-8, floor-12, 16, 12, 2, '#7A4E2D'); cx.fillStyle = '#E63B5A'; cx.fillRect(px-8, floor-9, 16, 2);
+  cx.strokeStyle = '#AAA4C8'; cx.lineWidth = 2; cx.beginPath(); cx.moveTo(px, floor-12); cx.lineTo(px, floor-22+down); cx.moveTo(px-6, floor-22+down); cx.lineTo(px+6, floor-22+down); cx.stroke();
+  // crew in red
+  for(let i=0;i<n;i++){
+    const x = px - 20 - i*24, pushing = i === 0;
+    cx.save(); cx.translate(x, floor + (pushing ? down*.4 : 0)); cx.scale(1.25,1.25);
+    rr(-5,-9,4,9,1,'#3A2A55'); rr(1,-9,4,9,1,'#3A2A55'); rr(-7,-22,14,14,4,'#E63B5A');
+    cx.fillStyle = '#FFE59A'; cx.fillRect(-7,-18,14,2);
+    circ(0,-28,5.5,'#F2C79B'); cx.fillStyle = '#FF5D73'; cx.beginPath(); cx.arc(0,-29,6.5,Math.PI,0); cx.fill(); circ(2.8,-27.5,.9,'#2A1A3A');
+    cx.strokeStyle = '#F2C79B'; cx.lineWidth = 3; cx.lineCap = 'round'; cx.beginPath();
+    if(pushing){ cx.moveTo(3,-19); cx.lineTo(16, -19 + down*.8); } else { cx.moveTo(3,-19); cx.lineTo(8,-12); }
+    cx.stroke(); cx.restore();
+    if(!pushing && WD.tnt){ circ(x+2, floor-34, 1.2, '#fff'); } // a nervous glance
+  }
+}
+
+function drawBlasts(dt){
+  for(const b of WD.blasts){
+    b.t += dt; const k = b.t / .4, R = (b.big ? 64 : 44) * Math.min(1, k);
+    if(k < 1){ const g = cx.createRadialGradient(b.x, b.y, 0, b.x, b.y, R); g.addColorStop(0, `rgba(255,247,214,${1-k})`); g.addColorStop(.4, `rgba(255,170,60,${.9*(1-k)})`); g.addColorStop(1, 'rgba(255,90,40,0)'); cx.fillStyle = g; cx.beginPath(); cx.arc(b.x, b.y, R, 0, Math.PI*2); cx.fill(); }
+    const sk = b.t / 1.4; if(sk < 1){ for(let i=0;i<4;i++){ circ(b.x + Math.cos(i*1.7)*18*sk, b.y - 20*sk + Math.sin(i*2.3)*10*sk, (8 + 16*sk), `rgba(110,104,144,${.35*(1-sk)})`); } }
+  }
+  WD.blasts = WD.blasts.filter(b => b.t < 1.4);
+}
+
+function drawWheel(dt, sp){
+  const n = owned('quarry'); if(!n) return;
+  const { w, h } = LAY(), x = w/2, y = h*0.33, R = Math.min(w*0.33, 128);
+  WD.wheelA += dt * (0.25 + Math.log2(n+1)*0.12) * sp;
+  cx.save(); cx.globalAlpha = .6; cx.translate(x, y); cx.rotate(WD.wheelA);
+  cx.strokeStyle = '#4A4466'; cx.lineWidth = 7; cx.beginPath(); cx.arc(0,0,R,0,Math.PI*2); cx.stroke();
+  cx.lineWidth = 3; for(let i=0;i<10;i++){ const a = i*Math.PI/5; cx.beginPath(); cx.moveTo(Math.cos(a)*30, Math.sin(a)*30); cx.lineTo(Math.cos(a)*R, Math.sin(a)*R); cx.stroke(); }
+  const c = tier().c;
+  for(let i=0;i<10;i++){ const a = i*Math.PI/5 + Math.PI/10; cx.save(); cx.rotate(a); cx.translate(R+6, 0);
+    cx.fillStyle = '#F5C451'; cx.beginPath(); cx.moveTo(-6,-9); cx.lineTo(8,-7); cx.lineTo(8,7); cx.lineTo(-6,9); cx.fill();
+    circ(2, 0, 4, c[i%2 ? 0 : 3]); cx.restore(); }
+  cx.restore();
+}
+
+function drawPortals(dt, sp){
+  const n = owned('portal'); if(!n) return;
+  const { w, h, LW } = LAY(), ps = [[LW/2+4, h*0.2]]; if(n >= 25) ps.push([w - LW/2 - 4, h*0.2]);
+  const c = tier().c;
+  for(const [x,y] of ps){
+    for(let i=0;i<3;i++){ cx.strokeStyle = [c[1], '#6FE3FF', '#FF6FB5'][i]; cx.lineWidth = 3; cx.beginPath(); cx.arc(x, y, 9 + i*4, WD.t*(2+i)*(i%2?-1:1), WD.t*(2+i)*(i%2?-1:1) + 4); cx.stroke(); }
+    const g = cx.createRadialGradient(x,y,0,x,y,10); g.addColorStop(0,'rgba(255,255,255,.9)'); g.addColorStop(1,'rgba(111,227,255,0)'); cx.fillStyle = g; cx.beginPath(); cx.arc(x,y,10,0,Math.PI*2); cx.fill();
+  }
+  WD.portalT -= dt * sp * (1 + Math.log2(n+1)*.4);
+  if(WD.portalT <= 0){ WD.portalT = 1.2; const [x,y] = ps[Math.floor(Math.random()*ps.length)];
+    WD.parts.push({ x, y, vx:(x < w/2 ? 1 : -1)*(40+Math.random()*50), vy:-60, c:[c[0],'#6FE3FF','#FF6FB5','#F5C451'][Math.floor(Math.random()*4)], s:4.5, g:220, life:1.4, l:1.4, gem:true }); }
+}
+
+function drawLanterns(){
+  const { w, LW, lv } = LAY();
+  for(const [x,y] of [[LW+4, lv[1]-30],[w-LW-4, lv[1]-30],[LW+4, lv[2]-30],[w-LW-4, lv[2]-30]]){
+    const f = .75 + Math.sin(WD.t*9 + x)*.08 + Math.random()*.06;
+    const g = cx.createRadialGradient(x, y, 0, x, y, 46*f); g.addColorStop(0, 'rgba(255,214,130,.38)'); g.addColorStop(1, 'rgba(255,180,90,0)');
+    cx.fillStyle = g; cx.beginPath(); cx.arc(x, y, 46*f, 0, Math.PI*2); cx.fill();
+    cx.strokeStyle = '#3A3555'; cx.lineWidth = 1.5; cx.beginPath(); cx.moveTo(x, y-10); cx.lineTo(x, y-5); cx.stroke();
+    rr(x-3.5, y-5, 7, 9, 2, '#FFD27A'); cx.fillStyle = '#3A3555'; cx.fillRect(x-4, y-6, 8, 2); cx.fillRect(x-4, y+3, 8, 2);
+  }
+}
+
+function drawMole(dt){
+  const m = WD.mole; if(!m) return; m.t += dt; if(m.t > 2.6){ WD.mole = null; return; }
+  const up = m.t < .3 ? m.t/.3 : m.t > 2.2 ? (2.6-m.t)/.4 : 1, x = m.x, y = m.y;
+  cx.save(); cx.beginPath(); cx.rect(x-20, y-40, 40, 40); cx.clip();
+  cx.translate(x, y + (1-up)*30);
+  cx.fillStyle = '#6B4A3A'; cx.beginPath(); cx.ellipse(0,-12,11,12,0,0,Math.PI*2); cx.fill();
+  circ(0,-9,4,'#C99A86'); circ(0,-12,2.2,'#FF8FA3'); circ(-4,-17,1.2,'#120C24'); circ(4,-17,1.2,'#120C24');
+  rr(-6,-34,12,9,1,'#241A30'); rr(-9,-26,18,3,1,'#241A30'); cx.fillStyle = '#FF8A5B'; cx.fillRect(-6,-28,12,2);
+  cx.restore();
+  cx.fillStyle = '#3A2418'; cx.beginPath(); cx.ellipse(x, y, 16, 4, 0, 0, Math.PI*2); cx.fill();
+}
+
+function worldFrame(dt){
+  if(!WD.w || cv.width === 0) worldResize();
+  WD.t += dt; renderBG(); worldSync();
+  const { w, h } = LAY(), sp = rushOn() ? 1.8 : 1;
+  cx.setTransform(WD.dpr,0,0,WD.dpr,0,0);
+  let sx = 0, sy = 0; if(WD.shake > 0){ WD.shake = Math.max(0, WD.shake - dt*22); sx = (Math.random()-.5)*WD.shake; sy = (Math.random()-.5)*WD.shake; }
+  stage.style.transform = WD.shake > 2 ? `translate(${sx*.4}px,${sy*.4}px)` : '';
+  cx.save(); cx.translate(sx, sy);
+  cx.drawImage(WD.bg, 0, 0, w, h);
+  drawWheel(dt, sp);
+  drawLanterns();
+  drawPortals(dt, sp);
+  for(const r of WD.robots) drawRobot(r, sp, dt);
+  for(const e of WD.miners) drawWorker(e, sp);
+  drawDyn(sp, dt);
+  const oc = owned('cart'), tierC = oc >= 50 ? 3 : oc >= 25 ? 2 : oc >= 10 ? 1 : 0;
+  for(const c of WD.carts) drawCart(c, tierC, sp, dt);
+  drawBlasts(dt);
+  drawMole(dt);
+  for(const p of WD.parts){
+    p.l -= dt; p.vy += p.g*dt; p.x += p.vx*dt; p.y += p.vy*dt;
+    cx.globalAlpha = Math.max(0, p.l / p.life);
+    if(p.gem){ cx.fillStyle = p.c; cx.beginPath(); cx.moveTo(p.x, p.y-p.s); cx.lineTo(p.x+p.s*.7, p.y); cx.lineTo(p.x, p.y+p.s); cx.lineTo(p.x-p.s*.7, p.y); cx.fill(); }
+    else { cx.fillStyle = p.c; cx.fillRect(p.x - p.s/2, p.y - p.s/2, p.s, p.s); }
+  }
+  cx.globalAlpha = 1; WD.parts = WD.parts.filter(p => p.l > 0);
+  // Gold Rush: golden sparkles rain down
+  if(rushOn()){ cx.fillStyle = 'rgba(255,200,80,.10)'; cx.fillRect(0,0,w,h); if(Math.random() < .6) WD.parts.push({ x:Math.random()*w, y:-4, vx:0, vy:60, c:'#FFE59A', s:3, g:40, life:2.5, l:2.5, gem:true }); }
+  if(isBoss()){ cx.fillStyle = `rgba(255,60,90,${.05 + Math.sin(WD.t*4)*.04})`; cx.fillRect(0,0,w,h); }
+  cx.restore();
+}
+
+function drawPip(){ $('pip').innerHTML = pipSprite(); }
+
+// ================= CRYSTAL =================
+const crystalBtn = $('crystal');
+function drawCrystal(){
+  const c = tier().c, frac = S.hits / crystalHP(), boss = isBoss();
+  const crack = frac > 0.25 ? `<path d="M50 40 L42 58 L50 66 L44 84" stroke="#1A1230" stroke-width="2.5" fill="none" opacity="${Math.min(1,frac*1.3)}"/>` : '';
+  const crack2 = frac > 0.6 ? `<path d="M30 30 L40 45 L32 55 M70 28 L60 44 L70 52" stroke="#1A1230" stroke-width="2" fill="none" opacity=".9"/>` : '';
+  const spikes = boss ? `<g fill="#2A1A3A"><polygon points="2,40 -6,30 8,34"/><polygon points="98,40 106,30 92,34"/><polygon points="25,15 18,2 32,12"/><polygon points="75,15 82,2 68,12"/><polygon points="50,92 44,104 56,104"/></g>
+     <ellipse cx="38" cy="50" rx="6" ry="4" fill="#FF5D73"/><ellipse cx="62" cy="50" rx="6" ry="4" fill="#FF5D73"/><path d="M38 66 Q50 58 62 66" stroke="#2A1A3A" stroke-width="3" fill="none"/>` : '';
+  const sz = boss ? 138 : 118;
+  crystalBtn.innerHTML = `<svg width="${sz}" height="${sz}" viewBox="-8 -4 116 112" aria-hidden="true">
+    <polygon points="25,15 75,15 95,40 50,92 5,40" fill="${c[0]}"/><polygon points="25,15 50,40 5,40" fill="${c[1]}"/>
+    <polygon points="75,15 95,40 50,40" fill="${c[2]}"/><polygon points="25,15 75,15 50,40" fill="${c[3]}"/>
+    <polygon points="5,40 50,40 50,92" fill="${c[4]}"/>${crack}${crack2}${spikes}</svg>`;
+  crystalBtn.classList.toggle('rainbow', S.rainbow);
+  crystalBtn.classList.toggle('boss', boss);
+  $('hp').style.width = (100 - frac*100) + '%';
+  $('hp').style.background = boss ? 'linear-gradient(90deg,#FF5D73,#FF9AA8)' : `linear-gradient(90deg,${c[0]},${c[3]})`;
+  $('depth').textContent = S.depth;
+  updateTierLabel();
+}
+function updateTierLabel(){
+  const el = $('tierName');
+  if(isBoss()){ const left = bossEnd ? Math.max(0, Math.ceil((bossEnd-Date.now())/1000)) : BOSS_TIME; el.textContent = `Guardian Geode · ${left}s`; el.style.color = '#FF9AA8'; }
+  else if(S.rainbow){ el.textContent = 'Rainbow crystal ×10!'; el.style.color = '#FFD36F'; }
+  else { el.textContent = tier().name; el.style.color = ''; }
+}
+function hitCrystal(dmg){
+  if(isBoss() && !bossEnd) bossEnd = Date.now() + BOSS_TIME*1000;
+  S.hits += dmg;
+  crystalBtn.classList.remove('hit'); void crystalBtn.offsetWidth; crystalBtn.classList.add('hit');
+  if(S.hits >= crystalHP()) breakCrystal(); else drawCrystal();
+}
+function swingPip(){ const pip = $('pip'); pip.classList.remove('swing'); void pip.offsetWidth; pip.classList.add('swing'); }
+function tap(e, auto){
+  if(dlgOpen) return;
+  const r = stage.getBoundingClientRect();
+  const x = e ? (e.clientX - r.left) : r.width/2 + (Math.random()*80-40), y = e ? (e.clientY - r.top) : 90 + Math.random()*40;
+  const now = performance.now();
+  if(!auto){ combo = now - lastTap < 650 ? combo + 1 : Math.max(0, combo - 3) + 1; lastTap = now; }
+  const crit = Math.random() < critChance();
+  const v = (auto ? tapBase() : tapValue()) * (crit ? critX() : 1);
+  earn(v); S.stats.taps++;
+  if(crit){ S.stats.crits++; floatText('CRIT +' + fmt(v), x, y-10, 'crit'); if(!auto){ beep(880,0.08,'sawtooth',0.05); vibrate(25); } }
+  else { floatText('+' + fmt(v), x, y); if(!auto){ beep(300 + Math.min(combo,40)*12, 0.04); vibrate(6); } }
+  swingPip();
+  hitCrystal((1 + sumFx('dmg',0,add)) * (crit ? 3 : 1));
+  if(!auto) bump();
+}
+function boltZap(){
+  const v = tapBase() * (S.perks.turbo ? 3 : 1); earn(v);
+  const {x,y} = crystalCenter(); floatText('zap +' + fmt(v), x + 50, y - 50, 'bolt');
+  const b = $('boltBuddy'); b.classList.add('zap'); setTimeout(()=>b.classList.remove('zap'), 150);
+  hitCrystal(S.perks.turbo ? 3 : 1);
+}
+function breakCrystal(){
+  const reward = breakReward(), wasRainbow = S.rainbow, wasBoss = isBoss(), cols = tier().c, d = S.depth;
+  earn(reward); S.stats.crystals++; if(wasRainbow) S.stats.rainbows++; if(wasBoss) S.stats.bosses++;
+  const {x:cx, y:cy} = crystalCenter();
+  shards(cx, cy, wasBoss ? ['#FF5D73','#FF9AA8',...cols] : cols, wasRainbow || wasBoss ? 30 : 16);
+  floatText((wasBoss ? 'GUARDIAN DOWN! +' : wasRainbow ? 'RAINBOW! +' : 'SMASH! +') + fmt(reward), cx, cy - 40, 'crit');
+  chord(wasBoss ? [392,523,659,784,1047] : wasRainbow ? [523,659,784,1047] : [392,523,659]); vibrate(wasBoss ? [40,40,40,40,60] : wasRainbow ? [30,40,30] : 40);
+  bossEnd = 0;
+  if(wasBoss) giveShards(10, 'Guardian defeated');
+  S.depth++; S.stats.maxDepth = Math.max(S.stats.maxDepth, S.depth); S.hits = 0;
+  if(!isBoss() && S.depth % 5 === 1) toast(`New layer: <span style="color:${tierOf(S.depth).c[1]}">${tierOf(S.depth).name}</span> · +${Math.round((S.depth-1)*DEPTH_BONUS*100)}% gold`);
+  S.rainbow = !isBoss() && Math.random() < rainbowChance();
+  crystalBtn.classList.remove('breaking'); void crystalBtn.offsetWidth; crystalBtn.classList.add('breaking');
+  drawCrystal(); listSig = '';
+  if(wasBoss) playStory('b' + d);
+  for(const s of STORY) if(s.at === S.depth) playStory(s.id);
+}
+crystalBtn.addEventListener('pointerdown', e => tap(e));
+
+// ================= NUGGET / RUSH =================
+function spawnNugget(){
+  nuggetEl = document.createElement('button'); nuggetEl.className = 'nugget'; nuggetEl.setAttribute('aria-label','Golden nugget');
+  nuggetEl.innerHTML = nuggetSVG;
+  const Ly = LAY(), nx = Ly.LW + 90 + Math.random()*Math.max(10, Ly.w - 2*Ly.LW - 200);
+  nuggetEl.style.left = (nx - 31) + 'px'; nuggetEl.style.top = (Ly.floor - 70) + 'px';
+  WD.mole = { x: nx + 26, y: Ly.floor, t: 0 };
+  nuggetEl.addEventListener('pointerdown', ev => {
+    ev.stopPropagation(); const el = nuggetEl; nuggetEl = null; el.remove(); S.stats.nuggets++;
+    if(Math.random() < 0.65){ S.rushUntil = Date.now() + rushLen()*1000; toast('GOLD RUSH! Everything ×7'); chord([659,784,988,1319]); }
+    else { const bag = Math.max(perSec()*90 + tapBase()*150, 500); earn(bag); toast('Mumbles left a treasure bag: +' + fmt(bag) + ' gold'); chord([523,784,1047]); }
+    shards(parseFloat(el.style.left)+31, parseFloat(el.style.top)+31, ['#F5C451','#FFE59A','#C98A12'], 12);
+    vibrate([20,30,20]);
+  });
+  stage.appendChild(nuggetEl);
+  const el = nuggetEl; setTimeout(()=>{ if(nuggetEl === el){ el.remove(); nuggetEl = null; } }, 9000);
+}
+
+// ================= DIALOGUE =================
+let dq = [], dCur = null, dIdx = 0, typing = null, dlgOpen = false;
+function playStory(id, force){
+  const ch = STORY.find(s=>s.id===id); if(!ch) return false;
+  if(S.seen[id] && !force) return false;
+  if(!S.seen[id]){
+    S.seen[id] = true; S.newStory = true;
+    if(ch.reward) setTimeout(()=>giveShards(ch.reward, 'new story chapter'), 300);
+    if(id === 'm_forge_50') S.outfits.crown = true;
+    save();
+  }
+  dq.push(ch); if(!dlgOpen) nextChapter(); return true;
+}
+function nextChapter(){
+  dCur = dq.shift(); if(!dCur){ closeDlg(); return; }
+  dIdx = 0; dlgOpen = true; $('dlg').classList.add('show');
+  $('dTitleWrap').innerHTML = `<div class="dTitle">${dCur.title}</div>`;
+  $('dChap').textContent = dCur.title;
+  chord([440,554,659]); showLine();
+}
+function showLine(){
+  const [who, text] = dCur.lines[dIdx], ch = CHARS[who];
+  $('dName').textContent = ch.name; $('dName').style.color = ch.color;
+  const p = $('dPortrait'); p.className = 'bigPortrait ' + ch.side; p.innerHTML = faceSVG(who); void p.offsetWidth;
+  const el = $('dLine'); el.textContent = ''; el.dataset.full = text; let i = 0;
+  clearInterval(typing);
+  const pitch = {bolt:900,voice:140,ozzy:260,brim:200,rusty:240,nell:620,astra:1000,lumen:520,zeph:380,twins:560,mole:330,vesper:480}[who] || 420;
+  typing = setInterval(()=>{ i++; el.textContent = text.slice(0,i); if(i % 3 === 0) beep(pitch, 0.025, 'square', 0.02); if(i >= text.length){ clearInterval(typing); typing = null; } }, 22);
+}
+function advance(){
+  if(typing){ clearInterval(typing); typing = null; $('dLine').textContent = $('dLine').dataset.full; return; }
+  dIdx++;
+  if(dIdx >= dCur.lines.length){ if(dq.length) nextChapter(); else closeDlg(); } else showLine();
+}
+function closeDlg(){
+  dlgOpen = false; dCur = null; $('dlg').classList.remove('show');
+  $('boltBuddy').style.display = hasBolt() ? 'block' : 'none';
+  if(pendingNugget){ pendingNugget = false; spawnNugget(); }
+  drawPip(); listSig = '';
+}
+$('dlg').addEventListener('click', e => { if(e.target.id === 'dSkip') return; advance(); });
+$('dSkip').addEventListener('click', e => { e.stopPropagation(); clearInterval(typing); typing = null; dq = []; closeDlg(); });
+
+// ================= ACTIONS =================
+function buyWorker(id){
+  const w = WORKERS.find(x=>x.id===id), {n,cost} = bulk(w);
+  if(S.gold < cost) return;
+  const before = nextMilestone(w);
+  S.gold -= cost; S.owned[id] = owned(id) + n; beep(660,0.07,'triangle',0.06);
+  if(before && owned(id) >= before){ toast(`${w.name} milestone ${before}: production ×2!`); chord([523,659,784]); }
+  listSig = ''; save();
+}
+function buyUpgrade(id){
+  const u = UPGRADES.find(x=>x.id===id);
+  if(has(id) || S.gold < u.cost) return;
+  S.gold -= u.cost; S.ups[id] = true; chord([587,880]); toast(`Upgrade: ${u.name}`); listSig = ''; save();
+}
+function levelMine(id){
+  const m = MINES.find(x=>x.id===id), st = mst(id), cost = mineLevelCost(m);
+  if(m.premium && !S.starOwned) return;
+  if(S.gold < cost) return;
+  S.gold -= cost; st.lvl++; beep(700,0.07,'triangle',0.06);
+  if(st.lvl === 1){ toast(`${m.name} is open!`); chord([523,659,784]); if(m.premium) st.mgr = true; }
+  if(MINE_SPEED.includes(st.lvl)){ toast(`${m.name} level ${st.lvl}: twice as fast!`); chord([659,880]); }
+  if(TALE_LVLS.includes(st.lvl)) playStory(`m_${id}_${st.lvl}`);
+  listSig = ''; save();
+}
+function hireManager(id){
+  const m = MINES.find(x=>x.id===id), st = mst(id), cost = mgrCost(m);
+  if(st.mgr || S.gold < cost || !st.lvl) return;
+  S.gold -= cost; st.mgr = true; toast(`${CHARS[m.mgr].name} now runs ${m.name} automatically`); chord([523,784,1047]);
+  listSig = ''; save();
+}
+function runMine(id){
+  const st = S.mines[id]; if(!st || !st.lvl || st.mgr || st.run) return;
+  st.run = true; st.t = 0; beep(500,0.05,'triangle',0.05);
+}
+function doPrestige(){
+  const g = pendingGems(); if(g <= 0) return;
+  modal(`<h2>New expedition for ${g} gem${g>1?'s':''}?</h2><p>Gold, crew, mines, upgrades and depth reset. Gems give +10% to everything forever. Goals, story, Star Shards, perks and outfits stay with you.</p>
+    <button id="mY">Start expedition</button><button class="ghost" id="mN">Not yet</button>`);
+  $('mY').onclick = () => {
+    const keep = {}; ['grantedTx','lifetime','goals','stats','sound','seen','newStory','shards','supporter','perks','outfit','outfits','starOwned','giftAt','boostUntil','magnetUntil'].forEach(k=>keep[k]=S[k]);
+    keep.gems = S.gems + g;
+    S = Object.assign(freshRun(), keep); S.stats.prestiges++;
+    if(S.starOwned) S.mines.star = { lvl:1, mgr:true, t:0, run:false };
+    bossEnd = 0; closeModal(); 
+    drawCrystal(); WD.miners=[]; WD.carts=[]; WD.robots=[]; WD.sig=''; listSig = ''; chord([392,523,659,784,1047]); save();
+    playStory('prest');
+  };
+  $('mN').onclick = closeModal;
+}
+// --- shop ---
+function claimGift(){
+  if(Date.now() < S.giftAt) return;
+  S.giftAt = Date.now() + GIFT_EVERY; S.boostUntil = Math.max(S.boostUntil, Date.now()) + 30*60*1000;
+  giveShards(10, 'free gift'); toast('Income ×2 for 30 minutes!'); chord([523,659,784,1047]); listSig = ''; save();
+}
+function buyShardItem(id){
+  const it = SHARD_ITEMS.find(x=>x.id===id); if(!it || S.shards < it.cost) return;
+  if(it.perm && ((id==='starMine' && S.starOwned) || S.perks[id])) return;
+  S.shards -= it.cost;
+  if(id==='warp1' || id==='warp8'){ const amt = perSec() * 3600 * (id==='warp1'?1:8); earn(amt); toast(`Time Warp: +${fmt(amt)} gold`); }
+  else if(id==='rushNow'){ S.rushUntil = Date.now() + rushLen()*1000; toast('GOLD RUSH! Everything ×7'); }
+  else if(id==='magnet'){ S.magnetUntil = Math.max(S.magnetUntil, Date.now()) + 15*60*1000; nuggetAt = Date.now() + 1500; toast('Nugget Magnet on for 15 minutes'); }
+  else if(id==='starMine'){ unlockStar(); }
+  else { S.perks[id] = true; toast(`${it.name} unlocked forever!`); }
+  chord([659,880,1175]); listSig = ''; save();
+}
+function unlockStar(){ if(S.starOwned) return; S.starOwned = true; const st = mst('star'); st.lvl = Math.max(1, st.lvl); st.mgr = true; toast('Starfall Crater unlocked!'); playStory('m_star_1'); }
+function buyOutfit(k){
+  const o = OUTFITS[k];
+  if(S.outfits[k]){ S.outfit = k; drawPip(); listSig = ''; save(); return; }
+  if(o.cost && S.shards >= o.cost){ S.shards -= o.cost; S.outfits[k] = true; S.outfit = k; drawPip(); toast(`New look: ${o.name}`); chord([659,880]); listSig=''; save(); }
+}
+const priceOf = k => (window.Native && Native.isNative) ? (Native.iap.price(k) || '…') : IAP[k].price;
+function grantSupporter(withShards){
+  if(!S.supporter){ S.supporter = true; S.outfits.gold = true; S.outfit = 'gold'; drawPip(); unlockStar(); toast('Thank you! Income ×2 forever'); chord([523,659,784,1047,1319]); }
+  if(withShards) setTimeout(()=>giveShards(300,'Supporter Pack'), 200);
+}
+function grantProduct(k){ if(k === 'supporter') grantSupporter(true); else if(IAP[k]) giveShards(IAP[k].shards, IAP[k].name); }
+// Called by RevenueCat whenever purchases change. Each store transaction is granted exactly once.
+function onCustomerInfo(info){
+  if(!info) return;
+  for(const tx of (info.nonSubscriptionTransactions || [])){
+    const id = tx.transactionIdentifier; if(!id || S.grantedTx[id]) continue;
+    const k = Native.iap.productKeyFor(tx.productIdentifier); if(!k) continue;
+    S.grantedTx[id] = true; grantProduct(k);
+  }
+  if(Native.iap.hasSupporter(info) && !S.supporter) grantSupporter(false);
+  listSig = ''; save();
+}
+async function restorePurchases(){
+  if(!(window.Native && Native.isNative)){ toast('Restore works in the app version'); return; }
+  toast('Checking your purchases…');
+  const r = await Native.iap.restore();
+  toast(r.ok ? (S.supporter ? 'Purchases restored!' : 'No previous purchases found') : 'Restore failed: ' + r.error);
+}
+function showPrivacy(){
+  const D = (window.Native && Native.developer) || {};
+  const link = D.privacyUrl && !/PASTE|\[/.test(D.privacyUrl) ? `<p><a href="${D.privacyUrl}" target="_blank" rel="noopener" style="color:var(--gem)">Read the full privacy policy</a></p>` : '';
+  const contact = D.email && !/PASTE|\[/.test(D.email) ? `Questions or data requests: <b>${D.email}</b>` : 'Questions: contact the developer through the store page.';
+  modal(`<h2>Privacy policy</h2><div class="pp">
+    <p><b>Pip's Gem Mine</b> does not ask for your name, email, location, contacts or photos, and has no ads or tracking.</p>
+    <p>Your game progress is stored only on your device.</p>
+    <p>If you make a purchase, it is handled by Apple or Google. We use RevenueCat to check purchases, which receives an anonymous ID and your purchase history so your items can be delivered and restored.</p>
+    <p>We do not sell or share data for advertising. We do not knowingly collect personal information from anyone, including children.</p>
+    <p>${contact}</p>${link}</div>
+    <button id="mOk">Close</button>`);
+  $('mOk').onclick = closeModal;
+}
+async function iap(id){
+  const p = IAP[id];
+  if(window.Native && Native.isNative){
+    if(!Native.iap.enabled){ toast('The store is not available right now. Please try again later.'); return; }
+    if(id === 'supporter' && S.supporter) return;
+    const what = id === 'supporter' ? 'Supporter Pack: income ×2 forever, 300 Star Shards, the Golden Miner outfit and the Starfall Crater' : `${p.shards} Star Shards`;
+    modal(`<h2>${p.name}</h2><p>${what}.</p>
+      <p style="font-size:20px;font-weight:800;color:var(--gold);margin:6px 0">${priceOf(id)}</p>
+      <p style="font-size:13px">This is a real-money purchase, charged to your Google Play account. ${id === 'supporter' ? 'It\'s a one-time purchase you can restore if you reinstall.' : 'Star Shards can also be earned for free by playing.'}</p>
+      <button id="mY">Continue to Google Play</button><button class="ghost" id="mN">Not now</button>`);
+    $('mN').onclick = closeModal;
+    $('mY').onclick = async () => {
+      closeModal(); toast('Opening the store…');
+      const r = await Native.iap.buy(id);
+      if(!r.ok && !r.cancelled) toast('Purchase did not complete: ' + r.error);
+    };
+    return;
+  }
+  // Browser preview only: no real payment
+  modal(`<h2>${p.name} · ${p.price}</h2>
+    <p><b>Preview shop.</b> No real payment is taken in this browser preview. In the app, this opens the App Store or Google Play checkout.</p>
+    <p>Grant it now so you can try it out?</p>
+    <button id="mY">Grant (preview)</button><button class="ghost" id="mN">Cancel</button>`);
+  $('mY').onclick = () => { closeModal(); if(id === 'supporter' && S.supporter) return; grantProduct(id); listSig = ''; save(); };
+  $('mN').onclick = closeModal;
+}
+
+// ================= GOALS =================
+function statVal(k){
+  if(k==='depth') return S.stats.maxDepth; if(k==='workers') return totalWorkers(); if(k==='lifetime') return S.lifetime;
+  if(k==='mines') return openMines(); if(k==='managers') return managers();
+  return S.stats[k] || 0;
+}
+function checkGoals(){
+  for(const g of GOALS) if(!S.goals[g.id] && statVal(g.stat) >= g.need){
+    S.goals[g.id] = true; toast(`Goal complete: ${g.name} · +5% gold`); giveShards(5, g.name); chord([784,988,1175]); listSig = '';
+  }
+}
+
+// ================= UI =================
+function modal(h){ $('box').innerHTML = h; $('modal').classList.add('show'); }
+function closeModal(){ $('modal').classList.remove('show'); }
+function bump(){ const g = $('gold'); g.classList.add('pop'); setTimeout(()=>g.classList.remove('pop'), 80); }
+const visibleWorkers = () => { const vis = WORKERS.filter((w,i)=> i===0 || owned(w.id)>0 || owned(WORKERS[i-1].id)>0 || S.lifetime >= w.base*0.4); return { vis, next: WORKERS[vis.length] }; };
+const visibleUpgrades = () => ({ open: UPGRADES.filter(u=>!has(u.id) && S.lifetime >= u.cost*0.3), lockedNext: UPGRADES.find(u=>!has(u.id) && S.lifetime < u.cost*0.3), done: UPGRADES.filter(u=>has(u.id)) });
+const visibleMines = () => { const reg = MINES.filter(m=>!m.premium); let n = reg.findIndex(m=>!mlvl(m.id)); if(n === -1) n = reg.length; return reg.slice(0, Math.min(reg.length, n + 1)); };
+function metChars(){ const met = new Set(['pip']); for(const s of STORY) if(S.seen[s.id]) s.lines.forEach(([w])=>{ if(w!=='voice') met.add(w); }); return met; }
+const shardBtn = (cost, attr, disabled, label) => `<button class="buy sh" ${attr} ${disabled?'disabled':''}>${label || ico(P.shard,'#3A0F33',14)+' '+cost}</button>`;
+
+function mineCard(m){
+  const st = S.mines[m.id] || {lvl:0}, l = st.lvl, locked = !l;
+  const premiumLocked = m.premium && !S.starOwned;
+  const mgr = CHARS[m.mgr];
+  let chip = '';
+  if(!locked && st.mgr) chip = `<div class="chip"><span class="mini">${faceSVG(m.mgr)}</span>${mgr.name} runs it</div>`;
+  else if(!locked) chip = `<div class="chip tapme" id="tm-${m.id}">Tap to mine</div>`;
+  const ns = nextSpeed(m);
+  const info = locked
+    ? `<span class="name">${m.name}</span><span class="desc">${m.desc}</span>`
+    : `<span class="name">${m.name}</span><span class="desc" id="md-${m.id}"></span>`;
+  let btns = '';
+  if(premiumLocked) btns = `<button class="buy sh" data-tabgo="shop">${ico(P.shard,'#3A0F33',14)} Shop</button>`;
+  else {
+    btns = `<button class="buy" data-ml="${m.id}" id="ml-${m.id}"></button>`;
+    if(!locked && !st.mgr && !m.premium) btns = `<button class="buy alt" style="width:auto;min-width:76px;font-size:12px" data-mg="${m.id}" id="mg-${m.id}"></button>` + btns;
+  }
+  return `<div class="mine" id="mc-${m.id}">
+    <button class="mscene ${locked?'locked':''}" id="ms-${m.id}" data-run="${m.id}" aria-label="${m.name}">${MINE_ART[m.id]()}${chip}<span class="lv">${locked ? (m.premium?'PREMIUM':'LOCKED') : 'Lv ' + l + (ns ? ' · fast at ' + ns : '')}</span></button>
+    <div class="mbar"><div id="mp-${m.id}"></div></div>
+    <div class="mrow"><div class="info">${info}</div>${btns}</div></div>`;
+}
+
+function buildList(){
+  const L = $('list'), sb = $('subbar'); let h = '';
+  if(tab === 'workers'){
+    sb.innerHTML = `<h2>Crew</h2><div class="seg">${[1,10,'max'].map(m=>`<button data-mode="${m}" class="${buyMode==m?'on':''}">${m==='max'?'Max':'×'+m}</button>`).join('')}</div>`;
+    const { vis, next } = visibleWorkers();
+    for(const w of vis){
+      const nm = nextMilestone(w), prev = MILESTONES[MILESTONES.indexOf(nm)-1] || 0, pct = nm ? (owned(w.id)-prev)/(nm-prev)*100 : 100;
+      h += `<div class="card"><div class="ic">${WALKERS[w.id].replace('width="28" height="28"','width="38" height="38"')}</div><div class="info">
+        <span class="name">${w.name} <span class="n" id="o-${w.id}"></span></span><span class="desc" id="d-${w.id}"></span>
+        <div class="ms"><div style="width:${pct}%"></div></div></div><button class="buy" data-w="${w.id}" id="b-${w.id}"></button></div>`;
+    }
+    if(next) h += `<div class="card locked"><div class="ic">${ico(P.lock,'#8C7BB5')}</div><div class="info"><span class="name" style="color:var(--muted)">???</span><span class="desc">Earn ${fmt(next.base*0.4)} total gold to discover</span></div></div>`;
+  } else if(tab === 'mines'){
+    sb.innerHTML = `<h2>Mines</h2><span class="desc">${openMines()}/${MINES.length} open · ${managers()} managed</span>`;
+    for(const m of visibleMines()) h += mineCard(m);
+    const reg = MINES.filter(m=>!m.premium);
+    if(visibleMines().length < reg.length) h += `<div class="card locked"><div class="ic">${ico(P.lock,'#8C7BB5')}</div><div class="info"><span class="name" style="color:var(--muted)">More mines ahead</span><span class="desc">Open the mine above to discover the next one</span></div></div>`;
+    h += `<div class="sec">Premium mine</div>` + mineCard(MINES[6]);
+  } else if(tab === 'upgrades'){
+    sb.innerHTML = `<h2>Upgrades</h2><span class="desc">${Object.keys(S.ups).length}/${UPGRADES.length} owned</span>`;
+    const { open, lockedNext, done } = visibleUpgrades();
+    for(const u of open) h += `<div class="card"><div class="ic">${ico(P[u.icon])}</div><div class="info"><span class="name">${u.name}</span><span class="desc">${u.desc}</span></div><button class="buy" data-u="${u.id}" data-cost="${u.cost}">${fmt(u.cost)}</button></div>`;
+    if(lockedNext) h += `<div class="card locked"><div class="ic">${ico(P.lock,'#8C7BB5')}</div><div class="info"><span class="name" style="color:var(--muted)">Mystery upgrade</span><span class="desc">Earn ${fmt(lockedNext.cost*0.3)} total gold to reveal</span></div></div>`;
+    for(const u of done) h += `<div class="card done"><div class="ic">${ico(P.check,'#5EE0A0')}</div><div class="info"><span class="name">${u.name}</span><span class="desc">${u.desc}</span></div></div>`;
+  } else if(tab === 'story'){
+    S.newStory = false;
+    const met = metChars();
+    sb.innerHTML = `<h2>Story</h2><span class="desc">${STORY.filter(s=>S.seen[s.id]).length}/${STORY.length} chapters</span>`;
+    h += `<div class="cast">${Object.keys(CHARS).filter(k=>k!=='voice').map(k=>`<div class="castm ${met.has(k)?'':'unk'}"><div class="face">${faceSVG(k)}</div>${met.has(k)?CHARS[k].name:'???'}</div>`).join('')}</div>`;
+    const row = s => {
+      const ok = !!S.seen[s.id], who = s.lines[0][0];
+      const hint = s.mine ? (s.mine==='star' && !S.starOwned ? 'Unlock Starfall Crater' : `${MINES.find(m=>m.id===s.mine).name} level ${s.lvl}`)
+        : s.at ? `Reach depth ${s.at}` : s.id==='mole' ? 'Spot a golden nugget' : s.id==='prest' ? 'Start a new expedition' : 'Defeat the Guardian Geode at depth ' + s.id.slice(1);
+      return `<div class="card ${ok?'':'locked'}"><div class="ic">${ok?faceSVG(who,'48'):ico(P.lock,'#8C7BB5')}</div><div class="info">
+        <span class="name">${ok ? s.title : '???'}</span><span class="desc">${ok ? '“' + s.lines[0][1].slice(0,58) + '…”' : hint}${s.reward && !ok ? ' · +' + s.reward + ' shards' : ''}</span></div>
+        ${ok ? `<button class="buy alt" data-replay="${s.id}" aria-label="Replay ${s.title}">${ico(P.play,'#F4EEFF',18)}</button>` : ''}</div>`;
+    };
+    h += `<div class="sec">Main story · The Heart of the Mountain</div>` + STORY.filter(s=>!s.mine).map(row).join('');
+    h += `<div class="sec">Mine tales</div>` + STORY.filter(s=>s.mine).map(row).join('');
+  } else if(tab === 'shop'){
+    sb.innerHTML = `<h2>Shop</h2><span class="desc" style="color:var(--shard)">${ico(P.shard,'#FFB3F0',14)} ${S.shards} Star Shards</span>`;
+    const giftReady = Date.now() >= S.giftAt;
+    h += `<div class="card"><div class="ic">${ico(P.gift,'#5EE0A0')}</div><div class="info"><span class="name">Mumbles' free gift</span><span class="desc" id="giftDesc">${giftReady ? '+10 Star Shards and income ×2 for 30 minutes' : 'Next gift in ' + fmtT((S.giftAt-Date.now())/1000)}</span></div>
+      <button class="buy money" id="giftBtn" ${giftReady?'':'disabled'}>${giftReady?'Claim':'Soon'}</button></div>`;
+    h += `<div class="hero"><span class="tag">OPTIONAL · ONE-TIME PURCHASE</span><h3>Supporter Pack</h3><ul>
+      <li><b>Income ×2 forever</b> (taps, crew, mines, offline)</li>
+      <li>Unlocks <b>Starfall Crater</b> premium mine + Astra's story</li>
+      <li><b>Golden Miner</b> outfit for Pip</li><li><b>300 Star Shards</b> included</li>
+      <li>Kept forever, even after prestige</li></ul>
+      ${S.supporter ? '<button class="buy" disabled>Owned · thank you!</button>' : `<button class="buy money" data-iap="supporter">${priceOf('supporter')}</button>`}</div>`;
+    h += `<div class="sec">Star Shards · real-money packs</div><div class="desc" style="margin:-4px 4px 8px;color:var(--muted);font-size:12.5px">Optional. Star Shards can also be earned for free from stories, goals and Mumbles' gifts.</div><div class="packs">${['s1','s2','s3'].map((k,i)=>`<div class="pack">${ico(P.shard,'#FFB3F0',i?30:24)}<b>${IAP[k].shards}</b><span class="desc">${['Pouch','Chest · more per pack','Vault · most per pack'][i]}</span><button class="buy money" data-iap="${k}">${priceOf(k)}</button></div>`).join('')}</div>`;
+    h += `<div class="sec">Spend Star Shards</div>`;
+    for(const it of SHARD_ITEMS){
+      const own = it.perm && ((it.id==='starMine' && S.starOwned) || S.perks[it.id]);
+      h += `<div class="card ${own?'done':''}"><div class="ic">${ico(P[it.icon], '#FFB3F0')}</div><div class="info"><span class="name">${it.name}</span><span class="desc">${it.desc}${it.id.startsWith('warp') ? ' (+' + fmt(perSec()*3600*(it.id==='warp1'?1:8)) + ')' : ''}</span></div>
+        ${own ? `<button class="buy" disabled>Owned</button>` : shardBtn(it.cost, `data-si="${it.id}"`, S.shards < it.cost)}</div>`;
+    }
+    h += `<div class="sec">Pip's outfits</div><div class="outfits">${Object.entries(OUTFITS).map(([k,o])=>{
+      const ownd = !!S.outfits[k], on = S.outfit === k;
+      const btn = on ? `<button class="buy" disabled>Wearing</button>` : ownd ? `<button class="buy" data-of="${k}">Wear</button>`
+        : o.cost ? shardBtn(o.cost, `data-of="${k}"`, S.shards < o.cost)
+        : o.supporter ? `<button class="buy" disabled style="font-size:11px">Supporter</button>` : `<button class="buy" disabled style="font-size:11px">Story reward</button>`;
+      return `<div class="outfit ${on?'on':''}"><div class="face"><svg viewBox="0 0 100 100" width="64" height="64">${FACE.pip(o)}</svg></div>${o.name}${btn}</div>`; }).join('')}</div>`;
+    h += `<div class="note"><b>Fair play promise:</b> nothing is locked behind a paywall. You earn free Star Shards from bosses (+10), goals (+5), story chapters (+15 to 25) and Mumbles' gift every 4 hours. Paying just gets you there faster.</div>
+    <button class="buy alt" id="restoreBtn" style="width:100%;min-width:0;margin-top:10px;font-size:15px">Restore purchases</button>
+    <button class="buy alt" id="privacyBtn" style="width:100%;min-width:0;margin-top:8px;font-size:15px">Privacy policy</button>`;
+  } else {
+    sb.innerHTML = `<h2>${moreTab==='prestige'?'Prestige':'Goals'}</h2><div class="seg"><button data-more="prestige" class="${moreTab==='prestige'?'on':''}">Prestige</button><button data-more="goals" class="${moreTab==='goals'?'on':''}">Goals</button></div>`;
+    if(moreTab === 'prestige'){
+      const g = pendingGems(), nextAt = PRESTIGE_BASE * Math.pow(gemsTotalFor(S.lifetime)+1, 2);
+      h += `<div class="big">${ico(P.gem,'#6FE3FF',44)}<h3>${g} gem${g===1?'':'s'} ready</h3>
+        <p>Start a new expedition to collect gems. Each gem adds +10% to everything. You have ${S.gems} (+${S.gems*10}%).</p>
+        <p>Next gem at <b>${fmt(nextAt)}</b> total gold earned</p>
+        <button class="btnwide" id="prestigeBtn" ${g>0?'':'disabled'}>${g>0?'Start new expedition':'Keep mining'}</button></div>
+        <div class="stats">
+          <div class="stat"><b>${fmt(S.lifetime)}</b><span>Total gold earned</span></div><div class="stat"><b>${S.stats.maxDepth}</b><span>Deepest depth</span></div>
+          <div class="stat"><b>${fmt(S.stats.crystals)}</b><span>Crystals broken</span></div><div class="stat"><b>${S.stats.bosses}</b><span>Guardians defeated</span></div>
+          <div class="stat"><b>${openMines()}</b><span>Mines open</span></div><div class="stat"><b>${S.stats.prestiges}</b><span>Expeditions</span></div></div>`;
+    } else {
+      for(const g of GOALS){
+        const ok = !!S.goals[g.id], pct = Math.min(100, statVal(g.stat)/g.need*100);
+        h += `<div class="card ${ok?'done':''}"><div class="ic">${ico(ok?P.trophy:P.star, ok?'#5EE0A0':'#F5C451')}</div><div class="info">
+          <span class="name">${g.name}</span><span class="desc">${g.desc}${ok?' · done':' · '+fmt(Math.min(statVal(g.stat),g.need))+'/'+fmt(g.need)+' · +5 shards'}</span>
+          <div class="ms"><div style="width:${pct}%;background:${ok?'#5EE0A0':'#F5C451'}"></div></div></div></div>`;
+      }
+    }
+  }
+  L.innerHTML = h;
+  refreshList();
+}
+
+function sig(){
+  if(tab==='workers'){ return 'w'+visibleWorkers().vis.length+buyMode+WORKERS.map(w=>owned(w.id)).join(','); }
+  if(tab==='mines') return 'm'+MINES.map(m=>{ const s=S.mines[m.id]; return s?s.lvl+(s.mgr?'M':''):0; }).join(',')+S.starOwned+visibleMines().length;
+  if(tab==='upgrades'){ const {open,done} = visibleUpgrades(); return 'u'+open.length+'/'+done.length; }
+  if(tab==='story') return 's'+Object.keys(S.seen).length+S.starOwned;
+  if(tab==='shop') return 'h'+(window.Native&&Native.iap.enabled)+S.shards+S.supporter+S.outfit+Object.keys(S.outfits).length+Object.keys(S.perks).length+S.starOwned+(Date.now()>=S.giftAt)+Math.floor(perSec());
+  if(moreTab==='prestige') return 'p'+pendingGems()+S.gems+S.stats.bosses+S.stats.maxDepth+openMines();
+  return 'g'+goalCount()+Math.floor(S.stats.taps/50)+S.stats.crystals+totalWorkers()+openMines()+managers();
+}
+
+function refreshList(){
+  if(tab === 'workers'){
+    for(const w of visibleWorkers().vis){
+      const b = $('b-'+w.id); if(!b) continue;
+      const {n,cost} = bulk(w);
+      b.innerHTML = `${fmt(cost)}<small>buy ${n}</small>`; b.disabled = S.gold < cost;
+      $('o-'+w.id).textContent = owned(w.id) ? '×'+owned(w.id) : '';
+      const nm = nextMilestone(w);
+      $('d-'+w.id).textContent = `+${fmt(workerEach(w))}/sec each` + (nm ? ` · ×2 at ${nm}` : '');
+    }
+  } else if(tab === 'upgrades'){
+    document.querySelectorAll('[data-u]').forEach(b => b.disabled = S.gold < +b.dataset.cost);
+  } else if(tab === 'mines'){
+    for(const m of [...visibleMines(), MINES[6]]){
+      const lb = $('ml-'+m.id), st = S.mines[m.id] || {lvl:0};
+      if(lb){ const c = mineLevelCost(m); lb.innerHTML = st.lvl ? `${fmt(c)}<small>level up</small>` : `${fmt(c)}<small>open mine</small>`; lb.disabled = S.gold < c; }
+      const mg = $('mg-'+m.id); if(mg){ const c = mgrCost(m); mg.innerHTML = `${fmt(c)}<small>hire ${CHARS[m.mgr].name.split(' ').pop()}</small>`; mg.disabled = S.gold < c; }
+      const d = $('md-'+m.id);
+      if(d && st.lvl){ const T = mineTime(m), pay = minePayout(m); d.textContent = `+${fmt(pay)} every ${fmtT(T)}` + (st.mgr ? ` · ${fmt(pay/T)}/s` : ''); }
+    }
+  } else if(tab === 'shop'){
+    const gd = $('giftDesc'); if(gd && Date.now() < S.giftAt) gd.textContent = 'Next gift in ' + fmtT((S.giftAt-Date.now())/1000);
+  }
+  const vw = visibleWorkers().vis;
+  $('dot-upgrades').style.display = visibleUpgrades().open.some(u=>S.gold>=u.cost) ? 'block' : 'none';
+  $('dot-workers').style.display = vw.some(w=>S.gold >= w.base*Math.pow(GROWTH,owned(w.id))) ? 'block' : 'none';
+  $('dot-mines').style.display = visibleMines().some(m=>S.gold >= mineLevelCost(m) && (!mlvl(m.id) || (S.mines[m.id] && !S.mines[m.id].mgr && S.gold >= mgrCost(m)))) ? 'block' : 'none';
+  $('dot-more').style.display = pendingGems() > 0 ? 'block' : 'none';
+  $('dot-story').style.display = S.newStory && tab !== 'story' ? 'block' : 'none';
+  $('dot-shop').style.display = Date.now() >= S.giftAt ? 'block' : 'none';
+}
+function updateMinesUI(){
+  for(const m of MINES){
+    const st = S.mines[m.id]; const bar = $('mp-'+m.id), sc = $('ms-'+m.id); if(!bar || !sc) continue;
+    if(!st || !st.lvl){ bar.style.width = '0'; continue; }
+    const T = mineTime(m), active = st.mgr || st.run;
+    bar.style.width = (T < 0.6 && active ? 100 : Math.min(100, st.t/T*100)) + '%';
+    sc.classList.toggle('on', !!active);
+    const tm = $('tm-'+m.id); if(tm) tm.style.display = active ? 'none' : 'flex';
+  }
+}
+function updateTop(){
+  $('gold').textContent = fmt(S.gold);
+  $('rate').textContent = fmt(perSec());
+  $('tapVal').textContent = '+' + fmt(tapValue());
+  $('gems').textContent = S.gems;
+  $('shards').textContent = S.shards;
+  $('comboFill').style.width = Math.min(combo,40)/40*100 + '%';
+  $('comboX').textContent = '×' + comboMult().toFixed(1);
+  const left = Math.ceil((S.rushUntil - Date.now())/1000), bn = $('banner');
+  if(left > 0){ bn.style.display = 'block'; bn.style.background = 'var(--rush)'; bn.textContent = `GOLD RUSH ×7 · ${left}s`; }
+  else if(isBoss()){ bn.style.display = 'block'; bn.style.background = 'var(--boss)'; bn.textContent = bossEnd ? `BREAK IT! ${Math.max(0,Math.ceil((bossEnd-Date.now())/1000))}s` : 'GUARDIAN GEODE · tap to start'; }
+  else bn.style.display = 'none';
+  $('app').classList.toggle('rush', left > 0);
+  if(isBoss()) updateTierLabel();
+  let b = '';
+  if(S.supporter) b += `<span class="boost" style="background:#C98A12">SUPPORTER ×2</span>`;
+  if(boostOn()) b += `<span class="boost" style="background:#2E7D5B">×2 · ${fmtT((S.boostUntil-Date.now())/1000)}</span>`;
+  if(Date.now() < S.magnetUntil) b += `<span class="boost" style="background:#8A5A33">MAGNET ${fmtT((S.magnetUntil-Date.now())/1000)}</span>`;
+  if($('boosts').innerHTML !== b) $('boosts').innerHTML = b;
+  if(tab === 'mines') updateMinesUI();
+}
+function drawSound(){ $('soundBtn').innerHTML = ico(S.sound?P.sound:P.mute, '#B9A8E0', 18); }
+function goTab(t){ document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('on', x.dataset.tab===t)); tab = t; listSig = ''; $('list').scrollTop = 0; }
+
+// ================= EVENTS =================
+$('list').addEventListener('click', e => {
+  const b = e.target.closest('button'); if(!b) return;
+  const d = b.dataset;
+  if(d.w) buyWorker(d.w); else if(d.u) buyUpgrade(d.u); else if(d.replay) playStory(d.replay, true);
+  else if(d.ml) levelMine(d.ml); else if(d.mg) hireManager(d.mg); else if(d.run) runMine(d.run);
+  else if(d.si) buyShardItem(d.si); else if(d.of) buyOutfit(d.of); else if(d.iap) iap(d.iap); else if(d.tabgo) goTab(d.tabgo);
+  else if(b.id === 'giftBtn') claimGift(); else if(b.id === 'restoreBtn') restorePurchases(); else if(b.id === 'privacyBtn') showPrivacy(); else if(b.id === 'prestigeBtn') doPrestige();
+});
+$('subbar').addEventListener('click', e => {
+  const b = e.target.closest('button'); if(!b) return;
+  if(b.dataset.mode){ buyMode = b.dataset.mode === 'max' ? 'max' : +b.dataset.mode; listSig = ''; }
+  if(b.dataset.more){ moreTab = b.dataset.more; listSig = ''; }
+});
+$('nav').addEventListener('click', e => { const b = e.target.closest('button'); if(b) goTab(b.dataset.tab); });
+$('shardPill').onclick = () => goTab('shop');
+$('soundBtn').onclick = () => { S.sound = !S.sound; drawSound(); save(); };
+document.addEventListener('visibilitychange', () => { if(document.hidden) save(); else offline(S.last); });
+
+// ================= LOOP =================
+let prev = performance.now(), acc = 0;
+function tickMines(dt){
+  for(const m of MINES){
+    const st = S.mines[m.id]; if(!st || !st.lvl || !(st.mgr || st.run)) continue;
+    st.t += dt; const T = mineTime(m);
+    if(st.t >= T){
+      const n = Math.floor(st.t / T); st.t -= n*T; const pay = minePayout(m) * n; earn(pay);
+      if(!st.mgr){ st.run = false; st.t = 0; }
+      if(tab === 'mines'){ const card = $('mc-'+m.id); if(card && T > 0.8) floatText('+' + fmt(pay), card.clientWidth/2, 40, 'mine', card); }
+    }
+  }
+}
+function loop(now){
+  const dt = Math.min((now - prev)/1000, 1); prev = now;
+  earn(crewRate()*dt);
+  tickMines(dt);
+  if(now - lastTap > 800 && combo > 0) combo = Math.max(0, combo - dt*25);
+  if(dlgOpen){ if(bossEnd) bossEnd += dt*1000; nuggetAt += dt*1000; if(S.rushUntil > Date.now()) S.rushUntil += dt*1000; }
+  else {
+    if(!nuggetEl && Date.now() > nuggetAt){
+      nuggetAt = Date.now() + (Date.now() < S.magnetUntil ? 15000 : 40000 + Math.random()*50000);
+      if(!S.seen.mole){ pendingNugget = true; playStory('mole'); } else spawnNugget();
+    }
+    if(hasBolt()){ boltT += dt * sumFx('boltSpeed',1,mul) * (S.perks.turbo ? 3 : 1); if(boltT >= 1){ boltT = 0; boltZap(); } }
+    if(S.perks.gloves){ gloveT += dt*3; if(gloveT >= 1){ gloveT = 0; tap(null, true); } }
+    if(isBoss() && bossEnd && Date.now() > bossEnd){ bossEnd = 0; S.hits = 0; drawCrystal(); toast('The Guardian Geode healed itself! Tap faster next time.'); beep(150,0.3,'sawtooth',0.05); }
+  }
+  worldFrame(dt);
+  updateTop();
+  acc += dt;
+  if(acc > 0.25){ acc = 0; checkGoals(); const s = sig(); if(s !== listSig){ listSig = s; buildList(); } else refreshList(); }
+  requestAnimationFrame(loop);
+}
+
+// ================= OFFLINE =================
+function offline(since){
+  const secs = Math.min((Date.now() - since)/1000, OFFLINE_HOURS*3600);
+  const rs = S.rushUntil; S.rushUntil = 0; const amt = perSec()*secs*0.5; S.rushUntil = rs;
+  if(secs > 30 && amt > 0){
+    earn(amt);
+    modal(`<div style="width:90px;height:90px;margin:0 auto">${faceSVG('ozzy')}</div><h2>Welcome back, Pip!</h2><p>“Your crew and mine managers kept digging for ${fmtT(secs)} while you were away,” says Grandpa Ozzy.</p>
+      <div class="amt">+${fmt(amt)}</div><button id="mOk">Collect</button>`);
+    $('mOk').onclick = () => { closeModal(); chord([523,659,784]); };
+  }
+  S.last = Date.now();
+}
+
+// ================= START =================
+async function boot(){
+  // Use whichever save is newer: the browser copy or the native copy
+  let j = null; try{ j = localStorage.getItem('gemCavernV3'); }catch(e){}
+  if(window.Native && Native.isNative){
+    const nj = await Native.saveGet();
+    if(nj){ try{ if(!j || JSON.parse(nj).last > JSON.parse(j).last) j = nj; }catch(e){ j = nj; } }
+  }
+  if(j) load(j);
+  $('gemIcon').innerHTML = ico(P.gem,'#6FE3FF',16);
+  $('shardIcon').innerHTML = ico(P.shard,'#FFB3F0',16);
+  drawPip(); $('boltBuddy').innerHTML = faceSVG('bolt'); $('boltBuddy').style.display = hasBolt() ? 'block' : 'none';
+  worldResize(); drawSound(); drawCrystal(); offline(S.last); buildList(); updateTop();
+  setInterval(save, 5000);
+  requestAnimationFrame(loop);
+  setTimeout(()=>playStory('intro'), 400);
+  if(window.Native){
+    Native.onPause(save);
+    Native.onResume(()=>offline(S.last));
+    Native.onBack(()=>{
+      if($('modal').classList.contains('show')) closeModal();
+      else if(dlgOpen) $('dSkip').click();
+      else if(tab !== 'workers') goTab('workers');
+      else { save(); Native.minimize(); }
+    });
+    Native.iap.onCustomerInfo = onCustomerInfo;
+    Native.ready();
+    Native.iap.init().then(()=>{ listSig = ''; });
+  }
+}
+boot();
+</script>
+</body>
+</html>

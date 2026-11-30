@@ -1,0 +1,29 @@
+{
+  "name": "pips-gem-mine",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Pip's Gem Mine – an idle mining adventure",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "sync": "npm run build && npx cap sync",
+    "android": "npm run sync && npx cap open android",
+    "ios": "npm run sync && npx cap open ios",
+    "assets": "npx capacitor-assets generate --ios --android --iconBackgroundColor '#1A1230' --splashBackgroundColor '#1A1230' --iconBackgroundColorDark '#1A1230' --splashBackgroundColorDark '#1A1230'"
+  },
+  "dependencies": {
+    "@capacitor/android": "^8.6.3",
+    "@capacitor/app": "^8.1.2",
+    "@capacitor/core": "^8.6.3",
+    "@capacitor/haptics": "^8.0.2",
+    "@capacitor/ios": "^8.6.3",
+    "@capacitor/preferences": "^8.0.1",
+    "@capacitor/splash-screen": "^8.0.2",
+    "@revenuecat/purchases-capacitor": "^14.2.0"
+  },
+  "devDependencies": {
+    "@capacitor/assets": "^4.0.0",
+    "@capacitor/cli": "^8.6.3",
+    "@fontsource/baloo-2": "^5.3.0",
+    "esbuild": "^0.28.2"
+  }
+}
